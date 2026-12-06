@@ -99,6 +99,11 @@ lemma isPolar_primeErrorSet (hS : ∀ a ∈ S, IsUnit a) (hd : d % 8 = 7) (h : M
         (x - ρ) * logDeriv (@entireL M _ ξ) x) = (x - ρ) * ∑ ξ, coeffSet M S ξ *
         (logDeriv (entireL (@quadTwist M ξ d _)) x - logDeriv (@entireL M _ ξ) x) := fun x ↦ by
       rw [mul_sum]; exact sum_congr rfl fun ξ _ ↦ by ring
+    have hneg : ∑ ξ, coeffSet M S ξ * ((analyticOrderNatAt (@entireL M _ ξ) ρ : ℂ) -
+        analyticOrderNatAt (entireL (@quadTwist M ξ d _)) ρ) = -∑ ξ, coeffSet M S ξ *
+        ((analyticOrderNatAt (entireL (@quadTwist M ξ d _)) ρ : ℂ) -
+        analyticOrderNatAt (@entireL M _ ξ) ρ) := by
+      rw [← sum_neg_distrib]; exact sum_congr rfl fun ξ _ ↦ by ring
     convert ((((((tendsto_finsetSum ⊤ fun ξ _ ↦ ((tendsto_sub_mul_logDeriv_entireL (@quadTwist M ξ
       d _)).2.sub (tendsto_sub_mul_logDeriv_entireL ξ).2).const_mul (coeffSet M S ξ)).sub
       ((I ρ).mul_const (#S : ℂ))).div_const (φ M)).div (I 0) ?_).sub ((I ρ).mul_const ↑κ)).div
