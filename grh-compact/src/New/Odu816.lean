@@ -16,6 +16,8 @@ gives. -/
 
 open Finset Complex DirichletCharacter Filter
 
+set_option maxRecDepth 20000
+
 namespace Odu816
 
 lemma d48 : 48 ∣ 816 := ⟨17, by norm_num⟩
@@ -146,6 +148,13 @@ lemma coeffSet_map (S : Finset (ZMod 816)ˣ) (ξ : DirichletCharacter ℂ 816) :
     coeffSet 816 (S.map ⟨Units.val, Units.val_injective⟩) ξ = ∑ s ∈ S, ξ ↑(s⁻¹) := by
   simp [coeffSet, ZMod.inv_coe_unit]
 
+lemma ξ_s₀ (ξ : DirichletCharacter ℂ 816) : ξ s₀ = 1 ∨ ξ s₀ = -1 := by
+  have : ξ s₀ * ξ s₀ = 1 := by rw [← map_mul, ← Units.val_mul, s₀_sq, Units.val_one, map_one]
+  exact mul_self_eq_one_iff.1 this
+
+lemma inv_ξ_s₀ (ξ : DirichletCharacter ℂ 816) : (ξ s₀)⁻¹ = ξ s₀ := by
+  rcases ξ_s₀ ξ with h | h <;> simp [h]
+
 /-- An Odù containing 1 and its partner weight ξ by c_K(ξ) + 1 − ξ(s₀). -/
 lemma coeff_pair {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 : 1 ∈ A)
     (ξ : DirichletCharacter ℂ 816) :
@@ -154,7 +163,7 @@ lemma coeff_pair {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 : 1 ∈ A)
   have : cK ξ + 1 - ξ s₀ = ∑ s ∈ K,
       (1 + (if s = 1 then 1 else 0) - (if s = s₀ then 1 else 0)) * ξ ↑(s⁻¹) := by
     simp [add_mul, sub_mul, ite_mul, sum_add_distrib, sum_sub_distrib, sum_ite_eq', one_mem_K,
-      s₀_mem_K, s₀_inv, cK]
+      s₀_mem_K, s₀_inv, inv_ξ_s₀, cK]
   rw [this]
   refine sum_congr rfl fun s hs ↦ ?_
   have e1 : ZMod.unitsMap d17 s = 1 ↔ s = 1 := ⟨eq_one_of_mem_K hs, fun h ↦ by rw [h, map_one]⟩
@@ -188,10 +197,6 @@ lemma cK_eq_zero_or (ξ : DirichletCharacter ℂ 816) : cK ξ = 0 ∨ ∀ s ∈ 
 
 lemma cK_of_trivial (ξ : DirichletCharacter ℂ 816) (hall : ∀ s ∈ K, ξ s = 1) : cK ξ = #K := by
   rw [cK, sum_congr rfl fun s hs ↦ hall _ (inv_mem_K hs), sum_const, nsmul_eq_mul, mul_one]
-
-lemma ξ_s₀ (ξ : DirichletCharacter ℂ 816) : ξ s₀ = 1 ∨ ξ s₀ = -1 := by
-  have : ξ s₀ * ξ s₀ = 1 := by rw [← map_mul, ← Units.val_mul, s₀_sq, Units.val_one, map_one]
-  exact mul_self_eq_one_iff.1 this
 
 /-- For an Odù and ξ with ξ(s₀) = 1 (even 17-part), twice the weight of ξ is c_K(ξ). -/
 lemma two_mul_coeff_of_even {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (ξ : DirichletCharacter ℂ 816)
@@ -253,7 +258,7 @@ theorem weighted_relation {A : Finset (ZMod 17)ˣ} (hA : IsOdu A)
     ∑ ξ : DirichletCharacter ℂ 816, (∑ s ∈ oduSet A, ξ ↑(s⁻¹)) *
       (analyticOrderNatAt (entireL ξ) ρ : ℂ) = 0 := by
   set ε := (ρ.re ⊓ 1 - 2⁻¹) / 51
-  have hd : ∀ d : Primes, (d : ZMod 314160) = 157079 → (d.1 % 8 = 7 ∧ (314160).Coprime d) ∧
+  have hd : ∀ d : Nat.Primes, (d : ZMod 314160) = 157079 → (d.1 % 8 = 7 ∧ (314160).Coprime d) ∧
       ∀ᶠ x in atTop, primeErrorSet d 816 ((oduSet A).map ⟨Units.val, Units.val_injective⟩) x ≤
         x ^ (8 * ε + 2⁻¹ - 1) := by
     intro d h
@@ -303,8 +308,7 @@ theorem entireL_ne_zero_of_odu {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 : 1 �
   have Wpos : 0 < (cK ξ + 1 - ξ s₀).re := by
     rcases hξ with h | hall
     · rcases cK_eq_zero_or ξ with h0 | hall'
-      · simp [h0, h]
-        norm_num
+      · simp [h0, h] <;> norm_num
       · have := hall' _ s₀_mem_K
         rw [h] at this
         norm_num at this
