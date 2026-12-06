@@ -102,7 +102,7 @@ lemma isPolar_primeErrorSet (hS : ∀ a ∈ S, IsUnit a) (hd : d % 8 = 7) (h : M
     convert ((((((tendsto_finsetSum ⊤ fun ξ _ ↦ ((tendsto_sub_mul_logDeriv_entireL (@quadTwist M ξ
       d _)).2.sub (tendsto_sub_mul_logDeriv_entireL ξ).2).const_mul (coeffSet M S ξ)).sub
       ((I ρ).mul_const (#S : ℂ))).div_const (φ M)).div (I 0) ?_).sub ((I ρ).mul_const ↑κ)).div
-      (I 1) ?_) using 2 <;> simp [logDerivMeanSet, hsum] <;> grind [zero_re, hsum]⟩⟩
+      (I 1) ?_) using 2 <;> simp [logDerivMeanSet, hsum] <;> grind [zero_re]⟩⟩
   · -- |R(e^v)| ≤ (|κ| + 4 + #S) e^v
     have h0 := abs_le.1 (abs_lambdaSetSum_exp_le d M S 0 v)
     have h1 := abs_le.1 (abs_lambdaSetSum_exp_le d M S 1 v)
@@ -140,7 +140,7 @@ lemma isPolar_primeErrorSet (hS : ∀ a ∈ S, IsUnit a) (hd : d % 8 = 7) (h : M
     (by fun_prop [lambdaSetSum]) (fun v _ ↦ abs_lambdaSetSum_exp_le d M S r _) u
   simp [primeErrorSet, κ, IntegrableOn, sub_mul, div_eq_inv_mul, logDerivMeanSet, mul_assoc,
     quadTwist_ne_one _ d (by lia) h, mul_add, mul_sub, mul_ite, mul_zero, sum_add_distrib,
-    sum_sub_distrib, coeffSet_one hS] at *
+    sum_sub_distrib, coeffSet_one M S hS] at *
   simp (disch := fun_prop) [integral_sub, *]
   linear_combination (norm := field (disch := grind [zero_re, one_re])) e 1 / s - e 0 / (s - 1)
   grind [ofReal_one]
