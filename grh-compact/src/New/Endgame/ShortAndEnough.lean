@@ -90,7 +90,7 @@ lemma Data.remainder_eq : D.remainder = D.a * (#D.thick *
       #D.thick * (lambdaClass P.d P.N₀ ν * b) := by
     rw [card_filter, tops, sum_filter, ← (Equiv.divRight (D.placeOfInt (-ν))).sum_comp]
     simp +contextual [← sum_filter, lambdaClass, filter_inter, Unique.eq_default,
-      placeClass_of_thick, @eq_comm _ˣ (-1), apply_ite card, div_eq_one, Set.indicator]
+      placeClass_of_thick_N₀, @eq_comm _ˣ (-1), apply_ite card, div_eq_one, Set.indicator]
   -- the prime sums are remainders plus main terms (`primeError_eq_sum`; the constant for modulus
   -- `1` is `-1 - chowlaSelbergConst` by `re_logDerivMean_one`, the one for `N₀` drops out of the
   -- difference)

@@ -19,19 +19,28 @@ open NumberField Polynomial IsCyclotomicExtension jacobiSym InfinitePlace IsAlgC
   NeZero IsMulCommutative
 
 /-- The fixed parameters: a positive multiple N₀ of 18480 and a prime d ≡ N₀/2 − 1 mod N₀
-(stated as: N₀ divides 2(d + 1), not d + 1). -/
+(stated as: N₀ divides 2(d + 1), not d + 1); and a divisor Q of N₀, the selection modulus, with
+d ≡ Q/2 − 1 mod Q. N₀ fixes the cyclotomic level and the splitting conditions on d; Q is the
+modulus of the selected residue class, which the thick places carry. -/
 @[local grind] structure Parameters where
   (N₀ d : ℕ)
   dvd_N₀ : 18480 ∣ N₀
   d_prime : d.Prime
   /-- `d ≡ N₀/2 - 1 mod N₀`. -/
   d_congr : N₀ ∣ 2 * (d + 1) ∧ ¬N₀ ∣ d + 1
+  /-- The selection modulus. -/
+  Q : ℕ
+  Q_dvd_N₀ : Q ∣ N₀
+  /-- `d ≡ Q/2 - 1 mod Q`. -/
+  d_congr_Q : Q ∣ 2 * (d + 1) ∧ ¬Q ∣ d + 1
 
 namespace Parameters
 
 variable (P : Parameters) (s) {p : ℕ}
 
 instance : NeZero P.N₀ := ⟨by grind [zero_dvd_iff]⟩
+
+instance : NeZero P.Q := ⟨fun h ↦ NeZero.ne P.N₀ (zero_dvd_iff.1 (h ▸ P.Q_dvd_N₀))⟩
 
 @[local grind! .] instance instHeegD : PrimeSevenModEight P.d :=
   @.mk _ ⟨P.4⟩ (by grind [→ dvd_trans])
@@ -42,6 +51,9 @@ def _root_.towerDeg := 3 ^ (.log 3 s + 5) * 2 ^ s deriving NeZero
 
 /-- The natural number N₁ = 3^c 2^s N₀, where 3^c 2^s = `towerDeg` s. -/
 abbrev N₁ := P.N₀ * towerDeg s
+
+/-- The selection modulus Q divides N₁. -/
+lemma Q_dvd_N₁ : P.Q ∣ P.N₁ s := P.Q_dvd_N₀.mul_right _
 
 /-- Every prime p dividing N₁ divides (d + 1)/4, the norm of (1 + √−d)/2. -/
 lemma dvd_norm_c₀ {s} (hp : p.Prime) (h : p ∣ P.N₁ s) : p ∣ (P.d + 1) / 4 := (hp.dvd_or_dvd
@@ -186,6 +198,15 @@ lemma Parameters.phi_mul v v' x : Φ (v * v') x = Φ v (P.galOfPlace s v' x) := 
   simp [Complex.inv_eq_conj, (isPrimitiveRoot_zeta.map_of_injective (Φ _).injective).norm'_eq_one,
     ne])
 
+/-- For divisors m' ∣ m of N₁, the class of a place modulo m' is the reduction of its class
+modulo m. -/
+lemma Parameters.placeClass_of_dvd {m m'} (d : m ∣ P.N₁ s) (d' : m' ∣ m) (d'' : m' ∣ P.N₁ s) v :
+    P.placeClass d'' v = ZMod.unitsMap d' (P.placeClass d v) := by
+  first
+  | simp only [placeClass, MonoidHom.comp_apply]
+    rw [← MonoidHom.comp_apply (ZMod.unitsMap d') (ZMod.unitsMap d), ZMod.unitsMap_comp]
+  | exact (DFunLike.congr_fun (ZMod.unitsMap_comp d' d) _).symm
+
 lemma Parameters.galOfPlace_zeta v : P.galOfPlace s v (P.ζ s) =
   P.ζ s ^ (P.placeClass dvd_rfl v).1.val := by simp [placeClass, placeMulEquiv, ζ]
 
@@ -211,6 +232,12 @@ lemma Parameters.galOfPlace_placeOfInt_zeta (h : IsCoprime ν P.N₀) :
 /-- No power dⁿ, n ≥ 0, is congruent to −1 modulo N₀. -/
 lemma Parameters.pow_d_ne_neg_one n : (P.d : ZMod P.N₀) ^ n ≠ -1 := by
   obtain ⟨⟨⟩⟩ := P.4.odd_iff.2 (by grind [lt_d]), P.5
+  simp_all [← natCast_eq_zero_iff]
+  induction n using Nat.twoStepInduction <;> grind
+
+/-- No power dⁿ, n ≥ 0, is congruent to −1 modulo the selection modulus Q. -/
+lemma Parameters.pow_d_ne_neg_one_Q n : (P.d : ZMod P.Q) ^ n ≠ -1 := by
+  obtain ⟨⟨⟩⟩ := P.4.odd_iff.2 (by grind [lt_d]), P.d_congr_Q
   simp_all [← natCast_eq_zero_iff]
   induction n using Nat.twoStepInduction <;> grind
 

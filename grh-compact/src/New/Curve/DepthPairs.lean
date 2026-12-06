@@ -20,6 +20,12 @@ lemma Data.ne_d_of_placeClass_eq {e σ} (h : P.placeClass ⟨_, rfl⟩ (D.placeO
   (pow_d_ne_neg_one e <| by simpa [·, Units.ext_iff, placeClass_placeOfInt, neg_eq_iff_eq_neg,
   (P.coprime_N₁_d 0).coprime_mul_right.symm.cast.pow_left.neg_left] using h)
 
+/-- If (−p^e)σ and σ have the same class modulo the selection modulus Q, then p ≠ d. -/
+lemma Data.ne_d_of_placeClass_eq_Q {e σ} (h : P.placeClass (P.Q_dvd_N₁ D.s)
+  (D.placeOfInt (-p ^ e) * σ) = P.placeClass (P.Q_dvd_N₁ D.s) σ) : p ≠ P.d :=
+  (pow_d_ne_neg_one_Q e <| by simpa [·, Units.ext_iff, placeClass_placeOfInt, neg_eq_iff_eq_neg,
+  (P.coprime_N₁_d 0).coprime_mul_right.symm.cast.pow_left.neg_left] using h)
+
 lemma Data.summable_localAsk [Fact p.Prime] (h : chiK P.d p ≠ 1) y σ : Summable fun e ↦
   ite (0 < e ∧ (Odd e ∨ p = P.d)) (y / p ^ e - D.nominalWeight (D.placeOfInt (-p ^ e) * σ))⁺ 0 :=
   (hasSum_live_inv_pow h y).summable.norm.of_norm_bounded (by grind [posPart_def,
@@ -89,7 +95,7 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
       ← (by lia : 2 * 2 ≤ p), hk, cast_mul]; simp [field, mul_pow]
     grw [← hL]; simpa using D.le_of_hasLogBound; simp
   grind -ring [=_ @floor_div_eq_div ℝ, posPart_def, sub_one_lt_floor, nominalWeight,
-    ne_d_of_placeClass_eq, h1 _ (sub_nonneg.2 (hn s).1), → placeClass_of_thick]
+    ne_d_of_placeClass_eq_Q, h1 _ (sub_nonneg.2 (hn s).1), → placeClass_of_thick]
 
 open MvPowerSeries IsLocalRing IsUltrametricDist Finsupp HasAntidiagonal
 

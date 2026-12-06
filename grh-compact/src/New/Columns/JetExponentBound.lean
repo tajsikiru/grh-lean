@@ -35,6 +35,24 @@ lemma Data.placeOfInt_mul_mem_tops_iff (o : Odd e) : ∀ τ ∈ D'.tops,
   D'.placeOfInt (-p ^ e) * τ ∈ D'.tops ↔ D'.o₀ p ∣ e := by
   simp_all [o₀, tops, ← o.neg_pow, ← placeOfInt_pow, orderOf_dvd_iff_pow_eq_one]
 
+/-- A top is congruent to 1 modulo the selection modulus Q. -/
+lemma Data.placeClass_Q_of_mem_tops {τ} (h : τ ∈ D'.tops) :
+    P.placeClass (P.Q_dvd_N₁ D'.s) τ = 1 := by
+  rw [Parameters.placeClass_of_dvd (P.N₀.dvd_mul_right _) P.Q_dvd_N₀]
+  simp_all [tops]
+
+/-- The class of −p modulo Q has order dividing `Data.o₀` p. -/
+lemma Data.placeClass_Q_pow_o₀ :
+    P.placeClass (P.Q_dvd_N₁ D'.s) (D'.placeOfInt (-p)) ^ D'.o₀ p = 1 := by
+  rw [Parameters.placeClass_of_dvd (P.N₀.dvd_mul_right _) P.Q_dvd_N₀, o₀]
+  first
+  | rw [← map_pow, pow_orderOf_eq_one, map_one]
+  | simp [← map_pow]
+
+/-- No top is thick: tops are 1 and thick places −1 modulo Q. -/
+lemma Data.notMem_thick_of_mem_tops {τ} (h : τ ∈ D'.tops) : τ ∉ D'.thick := fun t ↦
+  P.pow_d_ne_neg_one_Q 0 (by simpa [D'.placeClass_Q_of_mem_tops h] using D'.placeClass_of_thick τ t)
+
 variable {p : ℕ} [hq : Fact p.Prime] [PadicPlace p] {Λ : Finset (FinPlace D.E)} {l : FinPlace D.E}
 
 lemma Data.p_mem_inducedPlace σ : ↑p ∈ (D'.inducedPlace σ).1 := natCast_mem_placeOfEmb _
@@ -77,11 +95,13 @@ lemma Data.IsMarked.not_dvd_gProd_mul_N (h : D.IsMarked Λ) : ¬p ∣ D.gProd �
 /-- If Λ is marked and the prime induced at ι by the infinite place σ, or its conjugate, lies in
 Λ, then σ is not in `Data.thick`. -/
 lemma Data.IsMarked.notMem_thick (h : D.IsMarked Λ) σ (a : inducedPlace σ ∈ Λ ∨
-  star (inducedPlace σ) ∈ Λ) : σ ∉ D.thick := fun _ ↦ P.pow_d_ne_neg_one 0 (by
+  star (inducedPlace σ) ∈ Λ) : σ ∉ D.thick := fun _ ↦ P.pow_d_ne_neg_one_Q 0 (by
   let ⟨i, t, _, _, o, _⟩ : ∃ i, D.placeOfInt (-p) ^ i * σ ∈ D.tops ∧
     D.IsServed p := by grind [inducedPlace_eq_or_star_iff]
-  simp_all [tops, placeClass_of_thick]
-  simpa [o₀, pow_right_comm _ i, ↓o.neg_pow] using congr((-$t ^ D.o₀ p).1))
+  have t := D.placeClass_Q_of_mem_tops t
+  simp_all [placeClass_of_thick]
+  have u := D.placeClass_Q_pow_o₀ (p := p)
+  simpa [u, pow_right_comm _ i, ↓o.neg_pow] using congr((-$t ^ D.o₀ p).1))
 
 /-- Let Λ be marked and G(c, l) a real function vanishing for l outside Λ. Then ∑_τ G(w_j(τ),
 l(τ)) = ∑_τ G(w_j(τ), conj l(τ)), with l(τ) the prime induced by τ at ι. -/
@@ -195,7 +215,8 @@ lemma Data.le_jetExponent (hj : j < D.m) (H : D.IsSmallNonsplit p) ev :
   simp at h; have h6 τ := (hs τ).2.1.trans (D.le_of_hasLogBound.trans (h ▸ v.le))
   have (τ) (_ : τ ∉ D.thick) :=
     (hs τ).2.2.trans (.trans (by simpa [nominalWeight, *] using D.le_of_hasLogBound) v.le)
-  grind +splitImp [tops, placeClass_of_thick, @ne_d_of_placeClass_eq _ D p 0 σ]
+  grind +splitImp [tops, placeClass_of_thick, @ne_d_of_placeClass_eq _ D p 0 σ,
+    D.notMem_thick_of_mem_tops, D.placeClass_Q_of_mem_tops]
   have : e = 0 → D.a / D.x₁ ≤ D.a / p ^ e.succ := by bound
   have d := monotone_div_right_of_nonneg (α := ℝ) (p ^ e.succ).cast_nonneg
   grind [d D.a.cast_nonneg, min_le_left, min_le_right, nominalWeight_nonneg, d (hs σ).1,
