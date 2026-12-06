@@ -10,7 +10,7 @@ open Finset
 
 namespace Balance
 
-variable {G U : Type*} [CommGroup G] [CommGroup U] [DecidableEq G] [DecidableEq U]
+variable {G U : Type*} [Group G] [CommGroup U] [DecidableEq G] [DecidableEq U]
 
 /-- Let f : G →* U be injective on H and equal to c on T. In H·T the fibre of f over u has #T
 elements if u c⁻¹ lies in f(H), and none otherwise. -/
@@ -49,6 +49,35 @@ lemma card_image_mul (f : G →* U) (H T : Finset G) (c : U) (hT : ∀ σ ∈ T,
   subst this
   rw [mul_right_inj] at e
   rw [e]
+
+omit [DecidableEq U] in
+/-- If f is 1 on H and c on T, it is c on H·T. -/
+lemma eq_of_mem_image_mul (f : G →* U) (H T : Finset G) (c : U) (hH : ∀ h ∈ H, f h = 1)
+    (hT : ∀ σ ∈ T, f σ = c) : ∀ σ ∈ image (fun p : G × G ↦ p.1 * p.2) (H ×ˢ T), f σ = c := by
+  intro σ hσ
+  simp only [mem_image, mem_product, Prod.exists] at hσ
+  obtain ⟨a, b, ⟨ha, hb⟩, rfl⟩ := hσ
+  rw [map_mul, hH a ha, hT b hb, one_mul]
+
+omit [DecidableEq U] in
+/-- A three-term condition seen through φ passes from T to H·T when φ is 1 on H. -/
+lemma three_term_image_mul (φ : G →* U) (H T : Finset G) (hH : ∀ h ∈ H, φ h = 1) (L : ℕ)
+    (t : ∀ i j, 0 < i → i < j → j ≤ L → ∀ σ ∈ T, ∀ τ ∈ T, ∀ ρ ∈ T,
+      φ (τ / σ) ^ j = φ (ρ / σ) ^ i → φ (τ / σ) = 1) :
+    ∀ i j, 0 < i → i < j → j ≤ L → ∀ σ ∈ image (fun p : G × G ↦ p.1 * p.2) (H ×ˢ T),
+      ∀ τ ∈ image (fun p : G × G ↦ p.1 * p.2) (H ×ˢ T),
+      ∀ ρ ∈ image (fun p : G × G ↦ p.1 * p.2) (H ×ˢ T),
+      φ (τ / σ) ^ j = φ (ρ / σ) ^ i → φ (τ / σ) = 1 := by
+  intro i j hi hij hj σ hσ τ hτ ρ hρ e
+  simp only [mem_image, mem_product, Prod.exists] at hσ hτ hρ
+  obtain ⟨a, b, ⟨ha, hb⟩, rfl⟩ := hσ
+  obtain ⟨a', b', ⟨ha', hb'⟩, rfl⟩ := hτ
+  obtain ⟨a'', b'', ⟨ha'', hb''⟩, rfl⟩ := hρ
+  have key : ∀ x y z w, x ∈ H → z ∈ H → φ (x * y / (z * w)) = φ (y / w) := by
+    intro x y z w hx hz
+    rw [map_div, map_div, map_mul, map_mul, hH x hx, hH z hz, one_mul, one_mul]
+  rw [key _ _ _ _ ha' ha, key _ _ _ _ ha'' ha] at e ⊢
+  exact t i j hi hij hj b hb b' hb' b'' hb'' e
 
 end Balance
 
@@ -90,6 +119,16 @@ lemma exists_unitsMap_eq {n a b : ℕ} [NeZero n] (h : a * b = n) (hab : a.Copri
       ← h, Nat.totient_mul hab]
   obtain ⟨x, hx⟩ := ((Fintype.bijective_iff_injective_and_card F).2 ⟨inj, card⟩).2 (α, β)
   exact ⟨x, congrArg Prod.fst hx, congrArg Prod.snd hx⟩
+
+/-- The kernel of reduction from units mod n to units mod m has φ(n)/φ(m) elements. -/
+lemma card_unitsMap_eq_one_mul {n m : ℕ} [NeZero n] (h : m ∣ n) :
+    #{u : (ZMod n)ˣ | unitsMap h u = 1} * m.totient = n.totient := by
+  have : NeZero m := ⟨fun hm ↦ NeZero.ne n (zero_dvd_iff.1 (hm ▸ h))⟩
+  have e := (unitsMap h).ker.card_mul_index
+  rw [Subgroup.index_ker, (unitsMap_surjective h).range_eq, Nat.card_univ] at e
+  simp only [Nat.card_eq_fintype_card, card_units_eq_totient] at e
+  rw [← e, ← Fintype.card_subtype]
+  exact congrArg (· * _) (Fintype.card_congr (Equiv.refl _))
 
 end ZMod
 
@@ -146,7 +185,7 @@ lemma QB_dvd_N₁ : P.Q * towerDeg s ∣ P.N₁ s := Dvd.intro_left _ (P.QA_mul_
 
 variable (s) in
 /-- The translating places: those that are 1 modulo B = Q·3^c·2^s. -/
-def thickShifts : Finset (P.Φ s) := {v | P.placeClass (P.QB_dvd_N₁ s) v = 1}
+noncomputable def thickShifts : Finset (P.Φ s) := {v | P.placeClass (P.QB_dvd_N₁ s) v = 1}
 
 lemma placeClass_of_mem_thickShifts {v} (hv : v ∈ P.thickShifts s) :
     P.placeClass (P.QB_dvd_N₁ s) v = 1 := (mem_filter.1 hv).2
@@ -184,5 +223,21 @@ lemma exists_mem_thickShifts_iff (u : (ZMod P.N₀)ˣ) :
     (∃ v ∈ P.thickShifts s, P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v = u) ↔
       ZMod.unitsMap P.Q_dvd_N₀ u = 1 :=
   ⟨fun ⟨_, hv, e⟩ ↦ e ▸ P.unitsMap_placeClass_of_mem_thickShifts hv, P.exists_mem_thickShifts⟩
+
+/-- The selection modulus is even. -/
+lemma two_dvd_Q : 2 ∣ P.Q := by
+  by_contra h
+  have hc : P.Q.Coprime 2 := ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 h).symm
+  exact P.d_congr_Q.2 ((Nat.Coprime.dvd_mul_left hc).1 P.d_congr_Q.1)
+
+/-- There are φ(N₀)/φ(Q) translating places. -/
+lemma card_thickShifts_mul : #(P.thickShifts s) * P.Q.totient = P.N₀.totient := by
+  rw [← ZMod.card_unitsMap_eq_one_mul P.Q_dvd_N₀]
+  congr 1
+  refine card_bij (fun v _ ↦ P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v)
+    (fun v hv ↦ mem_filter.2 ⟨mem_univ _, P.unitsMap_placeClass_of_mem_thickShifts hv⟩)
+    (fun v hv w hw e ↦ P.injOn_thickShifts hv hw e) (fun u hu ↦ ?_)
+  obtain ⟨v, hv, e⟩ := P.exists_mem_thickShifts (s := s) (mem_filter.1 hu).2
+  exact ⟨v, hv, e⟩
 
 end Parameters

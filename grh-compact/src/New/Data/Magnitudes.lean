@@ -35,15 +35,11 @@ attribute [grind! .] c_ge r_odd m_even
 modulus. -/
 lemma thick_eq_neg_one_mod_Q {m} (d : m ∣ P.N₁ D.s) (h : m ∣ P.Q * 3 ^ (Nat.log 3 D.s + 5)) :
     ∀ σ ∈ D.thick, P.placeClass d σ = -1 :=
-  D.thick_eq_neg_one_mod d (h.trans (mul_dvd_mul_right P.Q_dvd_N₀ _))
+  D.thick_eq_neg_one_mod d h
 
 /-- Thick places are −1 modulo the selection modulus Q. -/
 lemma placeClass_of_thick : ∀ σ ∈ D.thick, P.placeClass (P.Q_dvd_N₁ D.s) σ = -1 :=
   D.thick_eq_neg_one_mod_Q _ (dvd_mul_right _ _)
-
-/-- Thick places are −1 modulo N₀ (used only by the place count, `Data.remainder_eq`). -/
-lemma placeClass_of_thick_N₀ : ∀ σ ∈ D.thick, P.placeClass ⟨_, rfl⟩ σ = -1 :=
-  D.thick_eq_neg_one_mod _ ⟨_, rfl⟩
 
 /-- For reals F and l, the statement that |F| ≤ exp(l). -/
 abbrev HasLogUpper := D.HasLogBound true

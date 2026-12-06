@@ -1,5 +1,6 @@
 import New.Endgame.OneSidedCriterion
 import New.Seesaw.IndexTypes
+import New.Data.Balance
 
 /-! Set-up for this proof: records of the data and parameters of this proof, names for its objects.
 
@@ -48,7 +49,7 @@ lemma exists_mul_principal {K} [Field K] [NumberField K] {I J : Fin (classNumber
 ≥ (10⁶ log x)², log log b = ε log x, and at least 3^c 2^s / log b thick places. -/
 lemma exists_data P {ε : ℝ} (e0 : 0 < ε / 6) (e1 : ε < 1 / 100) : ∀ᶠ x in atTop, ∃ D : Data P,
     D.x = x ∧ log D.x₁ = x ^ (ε / 6) ∧ (1e6 * log x) ^ 2 ≤ log D.x₁ ∧
-    log (log D.b) = ε * log x ∧ towerDeg D.s / log D.b ≤ #D.thick := by
+    log (log D.b) = ε * log x ∧ towerDeg D.s / log D.b ≤ D.B0 := by
   have ⟨n, h⟩ := exists_nat_gt (99 * P.N₀ * P.d / (ε / 6) ⊔ 6)
   have E (k : ℕ) := tendsto_exp_mul_div_rpow_atTop k _ e0
   have ev k c := E k (mem_atTop c)
@@ -89,13 +90,37 @@ lemma exists_data P {ε : ℝ} (e0 : 0 < ε / 6) (e1 : ε < 1 / 100) : ∀ᶠ x 
     grw [← (le_div_iff₀ W0).1 k1, lx, ← hL, s8, s8]; ring; rfl)
     (@two_pow_le_of_pow_eq_one (M + 1) (mod_cast by
     simp) _ s (orderOf_pos _) (this ▸ Units.ext_iff.1 (pow_orderOf_eq_one _)))) (pos _))
-  refine ⟨⟨_, W ^ 6, W, s, _, _, s8, T, p ∘ ![i, j], α, ?_, ?_, ?_, ⟨o, rfl, rfl⟩, ⟨e, rfl⟩,
-    fun _ k ↦ (by cases t1 · ·; simp [*, P.placeClass_placeOfInt isCoprime_one_left.neg_left,
-    Units.ext_iff, (ZMod.natCast_eq_zero_iff M _).2 k]), t, ?_, ?_, fun _ ↦ (hm _).symm.dvd',
+  -- the places of T are −1 modulo every divisor of M
+  have hTm : ∀ {m} (d : m ∣ P.N₁ s), m ∣ M → ∀ σ ∈ T, P.placeClass d σ = -1 := fun _ k ↦ (by
+    cases t1 · ·; simp [*, P.placeClass_placeOfInt isCoprime_one_left.neg_left, Units.ext_iff,
+    (ZMod.natCast_eq_zero_iff M _).2 k])
+  -- the thick set is T translated by the places that are 1 modulo Q·3^c·2^s
+  set H := P.thickShifts s
+  have hH : ∀ {m} (d : m ∣ P.N₁ s), m ∣ P.Q * towerDeg s → ∀ h ∈ H, P.placeClass d h = 1 :=
+    fun d k h hh ↦ by rw [Parameters.placeClass_of_dvd (P.QB_dvd_N₁ s) k d,
+      P.placeClass_of_mem_thickShifts hh, map_one]
+  have hTN₀ : ∀ σ ∈ T, P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) σ = -1 :=
+    hTm _ (Nat.dvd_mul_right _ _)
+  have h2 : 2 ^ (s + 1) ∣ P.Q * towerDeg s := by
+    rw [pow_succ']; exact mul_dvd_mul P.two_dvd_Q (dvd_mul_left _ _)
+  have hthick : ∀ {m} (d : m ∣ P.N₁ s), m ∣ P.Q * 3 ^ (Nat.log 3 s + 5) → ∀ σ ∈ image
+      (fun p : P.Φ s × P.Φ s ↦ p.1 * p.2) (H ×ˢ T), P.placeClass d σ = -1 := fun d k ↦
+    Balance.eq_of_mem_image_mul _ H T (-1)
+      (hH d (k.trans (mul_dvd_mul_left _ (dvd_mul_right _ _))))
+      (hTm d (k.trans (mul_dvd_mul_right P.Q_dvd_N₀ _)))
+  refine ⟨⟨_, W ^ 6, W, s, _, _, s8, image (fun p : P.Φ s × P.Φ s ↦ p.1 * p.2) (H ×ˢ T),
+    p ∘ ![i, j], α, ?_, ?_, ?_, ⟨o, rfl, rfl⟩, ⟨e, rfl⟩, hthick,
+    Balance.three_term_image_mul _ H T (hH _ h2) _ t, ?_, ?_, fun _ ↦ (hm _).symm.dvd',
     (Fin.strictMono_iff_lt_succ.2 fun i ↦ by
     rify; grw [← log_lt_log_iff, u, ← l] <;> simp [(hp _).pos]; bound).injective.comp
     (by simpa), by
-    simp [pow_le_iff_le_log, le_pow_iff_log_le, (hp _).pos, exp_pos]; grind, ?_, ?_⟩, ?_⟩ <;>
+    simp [pow_le_iff_le_log, le_pow_iff_log_le, (hp _).pos, exp_pos]; grind, ?_, ?_, #T,
+    fun u ↦ by
+      rw [Balance.card_filter_image_mul _ H T (-1) hTN₀ P.injOn_thickShifts u]
+      exact if_congr (by rw [show u * (-1)⁻¹ = -u by simp]; exact P.exists_mem_thickShifts_iff (-u))
+        rfl rfl,
+    by rw [Balance.card_image_mul _ H T (-1) hTN₀ P.injOn_thickShifts, mul_right_comm,
+      P.card_thickShifts_mul, mul_comm]⟩, ?_⟩ <;>
     simp [m2.le, r2.le, ← absNorm_span_eq_mul_star, ← hα, nI, nJ, hp, hN]
   simp [W]; and_intros <;> nlinarith only [e0, e1, w2, lx, h3, hf, h5]
   iterate 2 simpa [pow_succ']

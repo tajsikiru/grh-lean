@@ -32,7 +32,7 @@ structure Data (P : Parameters) where
   r_mem : ↑r ∈ Icc (exp (5 * logX)) (3 * exp (5 * logX))
   m_pow : ∃ e, m = 2 ^ (e + 1) ∧ s = (e + 1) * 22
   r_pow : ∃ e, r = 3 ^ (e + 1)
-  thick_eq_neg_one_mod {m} (d : m ∣ P.N₁ s) : m ∣ P.N₀ * 3 ^ (.log 3 s + 5) → ∀ σ ∈ thick, P.placeClass d σ = -1
+  thick_eq_neg_one_mod {m} (d : m ∣ P.N₁ s) : m ∣ P.Q * 3 ^ (.log 3 s + 5) → ∀ σ ∈ thick, P.placeClass d σ = -1
   three_term : let φ := P.placeClass P.two_pow_dvd_N₁; ∀ i j, 0 < i → i < j → j ≤ 324 * s →
          ∀ σ ∈ thick, ∀ τ ∈ thick, ∀ ρ ∈ thick, φ (τ / σ) ^ j = φ (ρ / σ) ^ i → φ (τ / σ) = 1
   g_prime i : (g i).Prime
@@ -43,6 +43,13 @@ structure Data (P : Parameters) where
   norm_piG : piG * star piG = g 0 * g 1
   exists_prime_window : ∀ U ∈ Icc (100 * logB) (2 ^ s), ∃ p, p.Prime ∧ p ≡ 1 [MOD P.Mω s ^ 2] ∧
     log p ∈ Icc U (U + √logB)
+  /-- The thick places are balanced: B0 of them in each class modulo N₀ that is −1 modulo Q, the
+  selection modulus, and none in any other class. -/
+  B0 : ℕ
+  thick_balanced (u : (ZMod P.N₀)ˣ) : (thick.filter fun σ ↦
+    P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) σ = u).card =
+    if ZMod.unitsMap P.Q_dvd_N₀ (-u) = 1 then B0 else 0
+  thick_card : thick.card * P.Q.totient = B0 * P.N₀.totient
 
 namespace Data
 

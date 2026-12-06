@@ -81,22 +81,66 @@ lemma Data.abs_mainHeight_add_remainder_le : |D.mainHeight| + D.m * |D.remainder
     ← nominalWeight_nonneg, le_abs_self y]; simp_all [field])⟩
   simpa [mainHeight, dirCost, remainder, mainAsk, jetSize] using D.le_of_hasLogBound
 
-/-- The remainder in terms of prime sums: rem = a·(#thick·(R_{N₀}(x) − R_{N₀}(x₁)) +
-#tops·R₁(x₁)), where R_M = `primeError` and #thick, #tops count the thick places and the tops. -/
-lemma Data.remainder_eq : D.remainder = D.a * (#D.thick *
-  (primeError P.d P.N₀ D.x - primeError P.d P.N₀ D.x₁) + #D.tops * primeError P.d 1 D.x₁) := by
-  -- as `τ` runs over the tops, `-ν τ` meets every thick place if `ν ≡ 1 mod N₀`, and none otherwise
+/-- As τ runs over the tops, gτ runs over the places in the class of g modulo N₀. -/
+lemma Data.card_tops_mul_mem_thick (g : D.Φ) : #{τ ∈ D.tops | g * τ ∈ D.thick} =
+    #{σ ∈ D.thick | P.placeClass (P.N₀.dvd_mul_right (towerDeg D.s)) σ =
+      P.placeClass (P.N₀.dvd_mul_right (towerDeg D.s)) g} := by
+  apply card_nbij' (g * ·) (g⁻¹ * ·)
+  · intro τ hτ
+    simp only [mem_coe, mem_filter, tops, mem_univ, true_and] at hτ ⊢
+    exact ⟨hτ.2, by rw [map_mul, hτ.1, mul_one]⟩
+  · intro σ hσ
+    simp only [mem_coe, mem_filter, tops, mem_univ, true_and] at hσ ⊢
+    exact ⟨by rw [map_mul, map_inv, hσ.2, inv_mul_cancel], by rwa [mul_inv_cancel_left]⟩
+  · intro τ _
+    simp only [inv_mul_cancel_left]
+  · intro σ _
+    simp only [mul_inv_cancel_left]
+
+/-- λ_Q(ν) = λ₁(ν) if ν ≡ 1 mod Q, and 0 otherwise. -/
+lemma lambdaClass_eq_ite (d M ν : ℕ) :
+    lambdaClass d M ν = if (ν : ZMod M) = 1 then lambdaClass d 1 ν else 0 := by
+  unfold lambdaClass
+  split_ifs with h <;> simp [h, ArithmeticFunction.vonMangoldt.residueClass, Set.indicator]
+
+/-- If λ₁(ν) ≠ 0 then ν is a power of a prime p with χ_K(p) ≠ 1, hence prime to N₀. -/
+lemma isCoprime_of_lambdaClass_ne_zero {ν : ℕ} (h : lambdaClass P.d 1 ν ≠ 0) :
+    IsCoprime (ν : ℤ) P.N₀ := by
+  have hΛ : ArithmeticFunction.vonMangoldt ν ≠ 0 := fun e ↦ h (by
+    simp [lambdaClass, ArithmeticFunction.vonMangoldt.residueClass, Set.indicator, e])
+  obtain ⟨p, k, hp, -, rfl⟩ := (isPrimePow_nat_iff _).1
+    (ArithmeticFunction.vonMangoldt_ne_zero_iff.1 hΛ)
+  have hpN : ¬p ∣ P.N₀ := fun hd ↦ h (by
+    simp [lambdaClass, P.chiK_eq_one_of_dvd (s := 0) hp (dvd_mul_of_dvd_left hd _)])
+  exact Nat.isCoprime_iff_coprime.2 (Nat.Coprime.pow_left _
+    ((Nat.Prime.coprime_iff_not_dvd hp).2 hpN))
+
+/-- For ν prime to N₀: the class −(class of −ν) is 1 modulo Q if and only if ν ≡ 1 mod Q. -/
+lemma Data.unitsMap_neg_placeClass_iff {ν : ℕ} (h : IsCoprime (ν : ℤ) P.N₀) :
+    ZMod.unitsMap P.Q_dvd_N₀ (-P.placeClass (P.N₀.dvd_mul_right (towerDeg D.s))
+      (D.placeOfInt (-ν))) = 1 ↔ (ν : ZMod P.Q) = 1 := by
+  rw [Units.ext_iff, ZMod.unitsMap_val, Units.val_neg, P.placeClass_placeOfInt h.neg_left,
+    Units.val_one, Int.cast_neg, neg_neg, ZMod.cast_intCast P.Q_dvd_N₀, Int.cast_natCast]
+
+/-- The remainder in terms of prime sums: rem = a·(B0·(R_Q(x) − R_Q(x₁)) + #tops·R₁(x₁)), where
+R_M = `primeError`, Q is the selection modulus, B0 the number of thick places in each class modulo
+N₀ that is −1 modulo Q, and #tops the number of tops. -/
+lemma Data.remainder_eq : D.remainder = D.a * (D.B0 *
+  (primeError P.d P.Q D.x - primeError P.d P.Q D.x₁) + #D.tops * primeError P.d 1 D.x₁) := by
+  -- as `τ` runs over the tops, `-ν τ` meets B0 thick places if `ν ≡ 1 mod Q`, and none otherwise
   have A (ν : ℕ) b : #{τ ∈ D.tops | D.placeOfInt (-ν) * τ ∈ D.thick} * (lambdaClass P.d 1 ν * b) =
-      #D.thick * (lambdaClass P.d P.N₀ ν * b) := by
-    rw [card_filter, tops, sum_filter, ← (Equiv.divRight (D.placeOfInt (-ν))).sum_comp]
-    simp +contextual [← sum_filter, lambdaClass, filter_inter, Unique.eq_default,
-      placeClass_of_thick_N₀, @eq_comm _ˣ (-1), apply_ite card, div_eq_one, Set.indicator]
+      D.B0 * (lambdaClass P.d P.Q ν * b) := by
+    rw [D.card_tops_mul_mem_thick, D.thick_balanced, lambdaClass_eq_ite P.d P.Q]
+    rcases eq_or_ne (lambdaClass P.d 1 ν) 0 with h0 | h0
+    · simp [h0]
+    · rw [if_congr (D.unitsMap_neg_placeClass_iff (isCoprime_of_lambdaClass_ne_zero h0)) rfl rfl]
+      split_ifs <;> simp
   -- the prime sums are remainders plus main terms (`primeError_eq_sum`; the constant for modulus
   -- `1` is `-1 - chowlaSelbergConst` by `re_logDerivMean_one`, the one for `N₀` drops out of the
   -- difference)
-  have asks : ∑ τ ∈ D.tops, D.primeSum D.a τ = D.a * (#D.thick * (primeError P.d P.N₀ D.x -
-    primeError P.d P.N₀ D.x₁) + #D.tops * primeError P.d 1 D.x₁ + (#D.thick *
-    ((D.logX - D.logX₁) / P.N₀.totient) + #D.tops * (D.logX₁ - 1 - chowlaSelbergConst P.d))) := by
+  have asks : ∑ τ ∈ D.tops, D.primeSum D.a τ = D.a * (D.B0 * (primeError P.d P.Q D.x -
+    primeError P.d P.Q D.x₁) + #D.tops * primeError P.d 1 D.x₁ + (D.B0 *
+    ((D.logX - D.logX₁) / P.Q.totient) + #D.tops * (D.logX₁ - 1 - chowlaSelbergConst P.d))) := by
     simp [A, @sum_ite D.Φ, filter_not, cast_card_sdiff, sub_mul, re_logDerivMean_one, ← mul_sum,
       primeSum, nominalWeight, D.tops.sum_comm, primeError_eq_sum D.a D.logX₁.exp_pos
       D.le_of_hasLogBound, primeError_eq_sum D.a D.logX.exp_pos D.le_of_hasLogBound, div_ite,
@@ -108,6 +152,16 @@ lemma Data.remainder_eq : D.remainder = D.a * (#D.thick *
     simp [mainAsk, nominalWeight, apply_ite, log_div, (HasLogBound.pos D).ne', sum_ite, filter_not,
       cast_card_sdiff, card_infinitePlace_E, show #D.tops = _ by apply card_placeClass_eq]
     field [(HasLogBound.pos D).ne']
+  -- `#thick φ(Q) = B0 φ(N₀)`, so the main terms agree
+  have hc : (#D.thick : ℝ) * ((D.logX - D.logX₁) / P.N₀.totient) =
+      D.B0 * ((D.logX - D.logX₁) / P.Q.totient) := by
+    have e := congrArg (Nat.cast : ℕ → ℝ) D.thick_card
+    push_cast at e
+    have hQ : (P.Q.totient : ℝ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.2 (NeZero.pos _)).ne'
+    have hN : (P.N₀.totient : ℝ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.2 (NeZero.pos _)).ne'
+    rw [mul_div_assoc', mul_div_assoc', div_eq_div_iff hN hQ]
+    linear_combination (D.logX - D.logX₁) * e
+  rw [hc] at main
   simp [*, remainder]
   ring
 
