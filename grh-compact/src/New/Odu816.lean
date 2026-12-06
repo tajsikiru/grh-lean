@@ -276,7 +276,7 @@ theorem weighted_relation {A : Finset (ZMod 17)ˣ} (hA : IsOdu A)
     (β := 8 * ε + 2⁻¹) (by grind) (.of_mul_eq_one 157079 (by
       have := (ZMod.natCast_eq_natCast_iff' (157079 * 157079) 1 314160).2 (by norm_num)
       push_cast at this
-      exact this)) (hreal_of_cert hA cert (by grind)) hd (by grind)
+      exact this)) (hreal_of_cert hA cert (by grind)) hd (ρ := ρ) (by grind)
   simpa [coeffSet_map] using this
 
 /-- No L-function modulo 816 whose 17-part is principal or odd vanishes in Re s > 1/2, given the
