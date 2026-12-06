@@ -102,7 +102,8 @@ lemma Data.card_tops_mul_mem_thick (g : D.Φ) : #{τ ∈ D.tops | g * τ ∈ D.t
 lemma lambdaClass_eq_ite (d M ν : ℕ) [Fact d.Prime] :
     lambdaClass d M ν = if (ν : ZMod M) = 1 then lambdaClass d 1 ν else 0 := by
   unfold lambdaClass
-  split_ifs with h <;> simp [h, ArithmeticFunction.vonMangoldt.residueClass, Set.indicator]
+  have h1 : (ν : ZMod 1) = 1 := Subsingleton.elim _ _
+  split_ifs with h <;> simp [h, h1, ArithmeticFunction.vonMangoldt.residueClass, Set.indicator]
 
 /-- If λ₁(ν) ≠ 0 then ν is a power of a prime p with χ_K(p) ≠ 1, hence prime to N₀. -/
 lemma isCoprime_of_lambdaClass_ne_zero {ν : ℕ} (h : lambdaClass P.d 1 ν ≠ 0) :
