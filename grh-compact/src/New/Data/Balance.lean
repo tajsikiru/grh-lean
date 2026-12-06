@@ -150,7 +150,8 @@ lemma card_fibre_unitsMap {n m : ℕ} [NeZero n] (h : m ∣ n) (s : (ZMod m)ˣ) 
 /-- The units mod n reducing into a set S of units mod m number #S φ(n)/φ(m). -/
 lemma card_unitsMap_mem_mul {n m : ℕ} [NeZero n] (h : m ∣ n) (S : Finset (ZMod m)ˣ) :
     #{u : (ZMod n)ˣ | unitsMap h u ∈ S} * m.totient = #S * n.totient := by
-  rw [card_eq_sum_card_fiberwise (f := unitsMap h) (t := S) (fun u hu ↦ (mem_filter.1 hu).2)]
+  rw [card_eq_sum_card_fiberwise (f := unitsMap h)
+    (s := ({u | unitsMap h u ∈ S} : Finset (ZMod n)ˣ)) (t := S) (fun u hu ↦ by simpa using hu)]
   have e : ∀ b ∈ S, #{a ∈ ({u | unitsMap h u ∈ S} : Finset (ZMod n)ˣ) | unitsMap h a = b} =
       #{u : (ZMod n)ˣ | unitsMap h u = 1} := fun b hb ↦ by
     rw [← card_fibre_unitsMap h b, filter_filter]
