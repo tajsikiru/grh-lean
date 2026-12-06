@@ -1,5 +1,6 @@
 import Main
 import New.Selection816
+import New.Odu816
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -10,3 +11,7 @@ import New.Selection816
 -- the selection modulus Q = 816 separated from N₀ = 314160 (branch odu-selection)
 #print axioms New.entireL_ne_zero_816
 #print axioms eventually_primeError_le_rpow
+
+-- an Odù as the selector at modulus 816 (real-segment certificate as an explicit hypothesis)
+#print axioms Odu816.weighted_relation
+#print axioms Odu816.entireL_ne_zero_of_odu
