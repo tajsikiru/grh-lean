@@ -54,7 +54,10 @@ lemma New.entireL_ne_zero_816 (χ : DirichletCharacter ℂ 816) {ρ : ℂ} (hρ 
   -- `51` gives `ε < 1 / 100` and `8 ε + 1 / 2 < re ρ`
   set ε := (ρ.re ⊓ 1 - 2⁻¹) / 51
   refine entireL_ne_zero_of_primeError_le_of_dvd (M' := 314160) ⟨385, by norm_num⟩
-    (a := 157079) (β := 8 * ε + 2⁻¹) (by grind) (.of_mul_eq_one 157079 (by decide))
+    (a := 157079) (β := 8 * ε + 2⁻¹) (by grind) (.of_mul_eq_one 157079 (by
+      have := (ZMod.natCast_eq_natCast_iff' (157079 * 157079) 1 314160).2 (by norm_num)
+      push_cast at this
+      exact this))
     (fun d h ↦ ?_) ρ (by grind) χ
   have hm : d.1 % 314160 = 157079 := by
     have := (ZMod.natCast_eq_natCast_iff' d.1 157079 314160).1 (by simpa using h)
