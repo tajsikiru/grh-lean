@@ -1,0 +1,102 @@
+name: Build grh-compact
+
+# Builds the compact Lean edition (grh-compact) of the GRH proof.
+# A full build is longer than one GitHub job allows (6 hours on the free
+# 4-core runners), so each run builds for up to about 5 hours, saves what it
+# has built, and the next run continues from there. Re-run until the
+# "Build status" step reports COMPLETE.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    defaults:
+      run:
+        working-directory: grh-compact
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        working-directory: /
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install elan (Lean toolchain manager)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore earlier build
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            grh-compact/.lake/build
+            grh-compact/.lake/packages
+          key: grh-compact-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            grh-compact-${{ github.ref_name }}-
+            grh-compact-main-
+
+      - name: Show toolchain
+        run: |
+          lean --version
+          lake --version
+
+      - name: Fetch Mathlib build cache
+        run: lake exe cache get
+
+      - name: Build (up to about 5 hours)
+        id: build
+        run: |
+          set +e
+          timeout 300m lake build 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" -eq 0 ]; then
+            echo "Build status: COMPLETE"
+          elif [ "$status" -eq 124 ]; then
+            echo "Build status: PARTIAL (time limit reached; re-run this workflow to continue)"
+          else
+            echo "Build status: FAILED (exit $status); see the errors in build.log"
+          fi
+          exit 0
+
+      - name: Save build for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            grh-compact/.lake/build
+            grh-compact/.lake/packages
+          key: grh-compact-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Print axioms of the main theorems
+        if: steps.build.outputs.status == '0'
+        run: lake env lean scripts/PrintAxioms.lean 2>&1 | tee axioms.log
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            grh-compact/build.log
+            grh-compact/axioms.log
+          if-no-files-found: ignore
+
+      - name: Report result
+        run: |
+          s='${{ steps.build.outputs.status }}'
+          if [ "$s" = "0" ]; then echo "COMPLETE"; exit 0
+          elif [ "$s" = "124" ]; then echo "PARTIAL: re-run to continue"; exit 0
+          else echo "FAILED (exit $s)"; tail -n 60 build.log; exit 1; fi
