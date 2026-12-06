@@ -53,6 +53,25 @@ lemma lambdaSet_eq_sum [NeZero M] (hS : ∀ a ∈ S, IsUnit a) (n : ℕ) :
   rw [e, sum_congr rfl fun a ha ↦ residueClass_apply (hS a ha) n, ← mul_sum, sum_comm]
   simp only [coeffSet, sum_mul]
 
+/-- The set weight in the form used by the L-series of the prime sum. -/
+lemma lambdaSet_eq_sum' [NeZero M] (hS : ∀ a ∈ S, IsUnit a) (n : ℕ) :
+    (lambdaSet d M S n : ℂ) = (∑ ξ : DirichletCharacter ℂ M, coeffSet M S ξ *
+      (ξ n * vonMangoldt n - ξ n * legendreSym d n * vonMangoldt n)) / φ M := by
+  rw [lambdaSet, ofReal_mul, lambdaSet_eq_sum M S hS, chiK_eq_legendreSym, div_eq_inv_mul, mul_assoc]
+  congr 1
+  rw [sum_mul]
+  refine sum_congr rfl fun ξ _ ↦ ?_
+  push_cast
+  ring
+
+/-- The principal character has weight #S. -/
+lemma coeffSet_one [NeZero M] (hS : ∀ a ∈ S, IsUnit a) : coeffSet M S 1 = #S := by
+  have : ∀ a ∈ S, (1 : DirichletCharacter ℂ M) a⁻¹ = 1 := fun a ha ↦ by
+    obtain ⟨u, rfl⟩ := hS a ha
+    rw [ZMod.inv_coe_unit]
+    exact MulChar.one_apply (Units.isUnit _)
+  rw [coeffSet, sum_congr rfl this, sum_const, nsmul_eq_mul, mul_one]
+
 variable {d M S} [NeZero M]
 
 /-- For d ≡ 7 mod 8 prime to M and S a set of units mod M, v ↦ R_{M,S}(e^v) is polar (`IsPolar`)
@@ -75,10 +94,15 @@ lemma isPolar_primeErrorSet (hS : ∀ a ∈ S, IsUnit a) (hd : d % 8 = 7) (h : M
     (by norm_cast)) (le_refl (1 : ℝ)))
   ⟨?B, fun ρ _ ↦ have I := (@continuousWithinAt_id _ _ {ρ}ᶜ ρ).sub_const
     if e : 1 = ρ then e ▸ .trans_eq (tendsto_inf_left (?B 1 (by simp)).continuousAt) (by simp) else
-    by convert ((((((tendsto_finsetSum ⊤ fun ξ _ ↦ ((tendsto_sub_mul_logDeriv_entireL (@quadTwist M ξ
+    by
+    have hsum : ∀ x : ℂ, ∑ ξ, coeffSet M S ξ * ((x - ρ) * logDeriv (entireL (@quadTwist M ξ d _)) x -
+        (x - ρ) * logDeriv (@entireL M _ ξ) x) = (x - ρ) * ∑ ξ, coeffSet M S ξ *
+        (logDeriv (entireL (@quadTwist M ξ d _)) x - logDeriv (@entireL M _ ξ) x) := fun x ↦ by
+      rw [mul_sum]; exact sum_congr rfl fun ξ _ ↦ by ring
+    convert ((((((tendsto_finsetSum ⊤ fun ξ _ ↦ ((tendsto_sub_mul_logDeriv_entireL (@quadTwist M ξ
       d _)).2.sub (tendsto_sub_mul_logDeriv_entireL ξ).2).const_mul (coeffSet M S ξ)).sub
       ((I ρ).mul_const (#S : ℂ))).div_const (φ M)).div (I 0) ?_).sub ((I ρ).mul_const ↑κ)).div
-      (I 1) ?_) using 2 <;> simp [logDerivMeanSet, ← mul_sum] <;> grind [zero_re]⟩⟩
+      (I 1) ?_) using 2 <;> simp [logDerivMeanSet, hsum] <;> grind [zero_re, hsum]⟩⟩
   · -- |R(e^v)| ≤ (|κ| + 4 + #S) e^v
     have h0 := abs_le.1 (abs_lambdaSetSum_exp_le d M S 0 v)
     have h1 := abs_le.1 (abs_lambdaSetSum_exp_le d M S 1 v)
@@ -88,7 +112,9 @@ lemma isPolar_primeErrorSet (hS : ∀ a ∈ S, IsUnit a) (hd : d % 8 = 7) (h : M
     have hS0 : (0 : ℝ) ≤ #S := by positivity
     have q1 : 0 ≤ (#S : ℝ) * v / φ M := by positivity
     have q2 : (#S : ℝ) * v / φ M ≤ #S * rexp v := by
-      rw [div_le_iff₀ (by linarith)]; nlinarith
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith [mul_le_mul_of_nonneg_left hv hS0,
+        mul_le_mul_of_nonneg_left hφ (mul_nonneg hS0 (exp_pos v).le)]
     simp only [κ, Real.log_exp]
     have hA : |lambdaSetSum d M S 0 (rexp v) - lambdaSetSum d M S 1 (rexp v) - #S * v / φ M| ≤
         4 * rexp v + #S * rexp v := abs_le.2 ⟨by linarith, by linarith⟩
@@ -106,15 +132,15 @@ lemma isPolar_primeErrorSet (hS : ∀ a ∈ S, IsUnit a) (hd : d % 8 = 7) (h : M
     (((LSeriesHasSum.sum (S := ⊤) fun ξ _ ↦ ((@LSeriesHasSum_mul_vonMangoldt M ξ _ s
     (by bound)).sub (LSeriesHasSum_mul_vonMangoldt (quadTwist ξ d) (by bound))).smul
     (coeffSet M S ξ)).div_const (φ M)).congr_fun
-    fun n ↦ by by_cases n = 0 <;> simp [*, cpow_sub, field, cpow_add, lambdaSet,
-    chiK_eq_legendreSym, lambdaSet_eq_sum M S hS, mod_cast (quadTwist_apply · d n), ← sum_mul,
-    mul_sum, smul_eq_mul]).tsum_eq)
+    fun n ↦ by by_cases n = 0 <;> simp [*, cpow_sub, field, cpow_add, lambdaSet_eq_sum' d M S hS,
+    mod_cast (quadTwist_apply · d n), ← sum_mul, mul_sum, smul_eq_mul]).tsum_eq)
   obtain := L 0, L 1, Integrable.of_integral_ne_zero ((L 0).trans_ne (by aesop)),
     Integrable.of_integral_ne_zero ((L 1).trans_ne (by aesop)),
     fun r ↦ integrableOn_laplace_of_abs_le
     (by fun_prop [lambdaSetSum]) (fun v _ ↦ abs_lambdaSetSum_exp_le d M S r _) u
   simp [primeErrorSet, κ, IntegrableOn, sub_mul, div_eq_inv_mul, logDerivMeanSet, mul_assoc,
-    quadTwist_ne_one _ d (by lia) h] at *
+    quadTwist_ne_one _ d (by lia) h, mul_add, mul_sub, mul_ite, mul_zero, sum_add_distrib,
+    sum_sub_distrib, coeffSet_one hS] at *
   simp (disch := fun_prop) [integral_sub, *]
   linear_combination (norm := field (disch := grind [zero_re, one_re])) e 1 / s - e 0 / (s - 1)
   grind [ofReal_one]
