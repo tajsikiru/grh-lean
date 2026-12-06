@@ -71,5 +71,5 @@ lemma cmSign_eq_of_thick (c : ℓ ∣ D.cycloConductor) : cmSign (complexEmbOf e
       ← PadicAlgCl.norm_extends]
     grind [sq_nonneg (‖x‖ - 1), sq] else (exists_apply_eq_pow b (by simp [← map_pow,
   isPrimitiveRoot_zeta.1]) _).elim fun n ↦ mt (placeClass_ratio e g g' 0 n · _ (P.Q_dvd_N₁ D.s)
-  (by simp)) (by simp_all [D.placeClass_of_thick, hp.1.dvd_mul, Nat.prime_dvd_prime_iff_eq, out];
-  grind [pow_d_ne_neg_one_Q])
+  (by simp)) (by simp_all [D.placeClass_of_thick, hp.1.dvd_mul, Nat.prime_dvd_prime_iff_eq, out]; grind
+  [pow_d_ne_neg_one_Q])

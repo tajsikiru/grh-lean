@@ -44,14 +44,13 @@ lemma Data.placeClass_Q_of_mem_tops {τ} (h : τ ∈ D'.tops) :
 /-- The class of −p modulo Q has order dividing `Data.o₀` p. -/
 lemma Data.placeClass_Q_pow_o₀ :
     P.placeClass (P.Q_dvd_N₁ D'.s) (D'.placeOfInt (-p)) ^ D'.o₀ p = 1 := by
-  rw [Parameters.placeClass_of_dvd (P.N₀.dvd_mul_right _) P.Q_dvd_N₀, o₀]
-  first
-  | rw [← map_pow, pow_orderOf_eq_one, map_one]
-  | simp [← map_pow]
+  rw [Parameters.placeClass_of_dvd (P.N₀.dvd_mul_right _) P.Q_dvd_N₀, o₀, ← map_pow,
+    pow_orderOf_eq_one, map_one]
 
 /-- No top is thick: tops are 1 and thick places −1 modulo Q. -/
 lemma Data.notMem_thick_of_mem_tops {τ} (h : τ ∈ D'.tops) : τ ∉ D'.thick := fun t ↦
-  P.pow_d_ne_neg_one_Q 0 (by simpa [D'.placeClass_Q_of_mem_tops h] using D'.placeClass_of_thick τ t)
+  P.pow_d_ne_neg_one_Q 0 (by
+    simpa [D'.placeClass_Q_of_mem_tops h] using congr($(D'.placeClass_of_thick τ t).1))
 
 variable {p : ℕ} [hq : Fact p.Prime] [PadicPlace p] {Λ : Finset (FinPlace D.E)} {l : FinPlace D.E}
 
@@ -216,7 +215,7 @@ lemma Data.le_jetExponent (hj : j < D.m) (H : D.IsSmallNonsplit p) ev :
   have (τ) (_ : τ ∉ D.thick) :=
     (hs τ).2.2.trans (.trans (by simpa [nominalWeight, *] using D.le_of_hasLogBound) v.le)
   grind +splitImp [tops, placeClass_of_thick, @ne_d_of_placeClass_eq _ D p 0 σ,
-    D.notMem_thick_of_mem_tops, D.placeClass_Q_of_mem_tops]
+    @ne_d_of_placeClass_eq_Q _ D p 0 σ, D.notMem_thick_of_mem_tops, D.placeClass_Q_of_mem_tops]
   have : e = 0 → D.a / D.x₁ ≤ D.a / p ^ e.succ := by bound
   have d := monotone_div_right_of_nonneg (α := ℝ) (p ^ e.succ).cast_nonneg
   grind [d D.a.cast_nonneg, min_le_left, min_le_right, nominalWeight_nonneg, d (hs σ).1,
