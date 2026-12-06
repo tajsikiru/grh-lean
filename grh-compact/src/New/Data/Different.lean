@@ -67,14 +67,14 @@ lemma Q_dvd_N₁ : P.Q ∣ P.N₁ s := P.Q_dvd_N₀.mul_right _
 instance : NeZero P.R := ⟨fun h ↦ NeZero.ne P.N₀ (zero_dvd_iff.1 (h ▸ P.R_dvd_N₀))⟩
 
 /-- The selected classes as residues modulo R. -/
-def Sval : Finset (ZMod P.R) := P.S.map ⟨Units.val, Units.ext⟩
+def Sval : Finset (ZMod P.R) := P.S.map ⟨Units.val, Units.val_injective⟩
 
 lemma mem_Sval_iff (x : (ZMod P.R)ˣ) : (x : ZMod P.R) ∈ P.Sval ↔ x ∈ P.S := by simp [Sval]
 
 lemma isUnit_of_mem_Sval : ∀ a ∈ P.Sval, IsUnit a := fun _ ha ↦ by
-  obtain ⟨u, -, rfl⟩ := mem_map.1 ha; exact u.isUnit
+  obtain ⟨u, -, rfl⟩ := Finset.mem_map.1 ha; exact u.isUnit
 
-lemma card_Sval : #P.Sval = #P.S := card_map _
+lemma card_Sval : P.Sval.card = P.S.card := Finset.card_map _
 
 /-- Every prime p dividing N₁ divides (d + 1)/4, the norm of (1 + √−d)/2. -/
 lemma dvd_norm_c₀ {s} (hp : p.Prime) (h : p ∣ P.N₁ s) : p ∣ (P.d + 1) / 4 := (hp.dvd_or_dvd
