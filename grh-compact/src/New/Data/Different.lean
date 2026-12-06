@@ -35,6 +35,13 @@ modulus of the selected residue class, which the thick places carry. -/
   d_congr_Q : Q ∣ 2 * (d + 1) ∧ ¬Q ∣ d + 1
   /-- The cofactor N₀/Q is prime to 6Q: Q carries the full 2- and 3-parts of N₀. -/
   Q_compl : (N₀ / Q).Coprime (6 * Q)
+  /-- The selection modulus R, Q ∣ R ∣ N₀, and the selected set S of unit classes modulo R, all
+  1 modulo Q. A single class is R = Q, S = {1}; an Odù at 816 is Q = 48, R = 816. -/
+  R : ℕ
+  Q_dvd_R : Q ∣ R
+  R_dvd_N₀ : R ∣ N₀
+  S : Finset (ZMod R)ˣ
+  S_ker : ∀ s ∈ S, ZMod.unitsMap Q_dvd_R s = 1
 
 namespace Parameters
 
@@ -56,6 +63,18 @@ abbrev N₁ := P.N₀ * towerDeg s
 
 /-- The selection modulus Q divides N₁. -/
 lemma Q_dvd_N₁ : P.Q ∣ P.N₁ s := P.Q_dvd_N₀.mul_right _
+
+instance : NeZero P.R := ⟨fun h ↦ NeZero.ne P.N₀ (zero_dvd_iff.1 (h ▸ P.R_dvd_N₀))⟩
+
+/-- The selected classes as residues modulo R. -/
+def Sval : Finset (ZMod P.R) := P.S.map ⟨Units.val, Units.ext⟩
+
+lemma mem_Sval_iff (x : (ZMod P.R)ˣ) : (x : ZMod P.R) ∈ P.Sval ↔ x ∈ P.S := by simp [Sval]
+
+lemma isUnit_of_mem_Sval : ∀ a ∈ P.Sval, IsUnit a := fun _ ha ↦ by
+  obtain ⟨u, -, rfl⟩ := mem_map.1 ha; exact u.isUnit
+
+lemma card_Sval : #P.Sval = #P.S := card_map _
 
 /-- Every prime p dividing N₁ divides (d + 1)/4, the norm of (1 + √−d)/2. -/
 lemma dvd_norm_c₀ {s} (hp : p.Prime) (h : p ∣ P.N₁ s) : p ∣ (P.d + 1) / 4 := (hp.dvd_or_dvd

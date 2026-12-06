@@ -63,6 +63,7 @@ lemma New.entireL_ne_zero_816 (χ : DirichletCharacter ℂ 816) {ρ : ℂ} (hρ 
     have := (ZMod.natCast_eq_natCast_iff' d.1 157079 314160).1 (by simpa using h)
     simpa using this
   let P : Parameters := ⟨314160, d, ⟨17, by norm_num⟩, d.2, by omega, 816, ⟨385, by norm_num⟩,
-    by omega, by decide⟩
+    by omega, by decide, 816, dvd_rfl, ⟨385, by norm_num⟩, {1}, by simp⟩
+  have hS : P.Sval = {1} := by simp [Parameters.Sval, P]
   exact ⟨⟨by omega, by rw [Nat.Coprime, Nat.gcd_rec, hm]; norm_num⟩,
-    eventually_primeError_le_rpow P (by grind)⟩
+    by simpa [hS] using eventually_primeError_le_rpow P (by grind)⟩

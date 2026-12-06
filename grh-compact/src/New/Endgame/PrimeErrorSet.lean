@@ -150,4 +150,18 @@ lemma isPolar_primeErrorSet (hS : ∀ a ∈ S, IsUnit a) (hd : d % 8 = 7) (h : M
   linear_combination (norm := field (disch := grind [zero_re, one_re])) e 1 / s - e 0 / (s - 1)
   grind [ofReal_one]
 
+
+/-- For 0 < z ≤ A, `primeErrorSet d M S z` in terms of the sum ∑_{ν ≤ A} λ_S(ν)(A/ν − A/z)⁺. -/
+lemma primeErrorSet_eq_sum (A : ℕ) {z : ℝ} (u : 0 < z) (h : z ≤ A) : primeErrorSet d M S z =
+    ∑ ν ∈ Icc 1 A, lambdaSet d M S ν * (A / ν - A / z)⁺ / A - #S * z.log / φ M -
+      re (logDerivMeanSet d M S 1) := by
+  have := u.trans_le h
+  simp [primeErrorSet, lambdaSetSum, sum_div, ← sum_sub_distrib]; apply sum_congr_of_eq_on_inter <;>
+    simp +contextual [le_floor_iff u.le, field] <;> rify <;> grind
+
+/-- For S = {1} the set remainder is `primeError`. -/
+@[simp] lemma primeErrorSet_singleton_one (x : ℝ) : primeErrorSet d M {1} x = primeError d M x := by
+  simp [primeErrorSet, primeError, lambdaSetSum, lambdaSum, lambdaSet, lambdaClass, logDerivMeanSet,
+    logDerivMean, coeffSet, residueClass, Set.indicator]
+
 end

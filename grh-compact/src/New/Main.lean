@@ -144,13 +144,14 @@ lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.bu
         linarith [le_of_mul_le_mul_left both d0]
     _ ≤ _ := D.le_of_hasLogBound
 
-/-- One-sided bound: for parameters N₀, d and selection modulus Q as in `Parameters` and
-0 < ε < 1/100, the remainder R_Q(x) (`primeError`) is at most x^{8ε − 1/2} for all large x. -/
+/-- One-sided bound: for parameters N₀, d, Q and the selected set S modulo R as in `Parameters`
+and 0 < ε < 1/100, the remainder R_{R,S}(x) (`primeErrorSet`) is at most x^{8ε − 1/2} for all
+large x. -/
 lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) :
-    ∀ᶠ x in atTop, primeError P.d P.Q x ≤ x ^ (8 * ε + 2⁻¹ - 1) := by
+    ∀ᶠ x in atTop, primeErrorSet P.d P.R P.Sval x ≤ x ^ (8 * ε + 2⁻¹ - 1) := by
   filter_upwards [h.elim (exists_data P), tendsto_log_atTop.const_mul_atTop (r := 1e6) (by bound)
-    ((isPolar_primeError PrimeSevenModEight.mod_eight (((P.coprime_N₁_d
-    0).coprime_mul_right).coprime_dvd_left P.Q_dvd_N₀)).exists_window_sub_mul_le (isPolar_primeError PrimeSevenModEight.mod_eight
+    ((isPolar_primeErrorSet P.isUnit_of_mem_Sval PrimeSevenModEight.mod_eight (((P.coprime_N₁_d
+    0).coprime_mul_right).coprime_dvd_left P.R_dvd_N₀)).exists_window_sub_mul_le (isPolar_primeError PrimeSevenModEight.mod_eight
     P.d.coprime_one_left))] with x ⟨D, _, _, l, e, H'⟩ W
   subst x; simp only [log_exp, Set.mem_preimage, ← exp_mul] at *
   obtain := D.hasLogLower_of_le H', D.scale
@@ -158,7 +159,7 @@ lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 
   obtain ⟨u, ⟨a, b⟩, w⟩ := W (towerDeg D.s / D.B0) ⟨by bound, D.le_of_hasLogBound⟩
   let D' := {D with logX₁ := u, scale := by grw [b, l] <;> grind}
   have := D'.hasLogLower_of_le H'
-  calc primeError P.d P.Q D.x = D'.m * D'.remainder / D'.m / D'.a / D.B0 + (primeError P.d P.Q
+  calc primeErrorSet P.d P.R P.Sval D.x = D'.m * D'.remainder / D'.m / D'.a / D.B0 + (primeErrorSet P.d P.R P.Sval
       D'.x₁ - towerDeg D.s / D.B0 * primeError P.d 1 D'.x₁) := by simp [remainder_eq, tops,
       card_placeClass_eq, field, HasLogBound.pos D', ne_of_gt]
     _ ≤ D'.logB ^ 2 * D'.budget / D'.m / D'.a / D.B0 + exp
@@ -188,8 +189,10 @@ lemma New.grh : DirichletLNonvanishingRightOfHalf := fun q _ χ ρ hρ pole zero
       mul_dvd_mul_iff_right]
   let P := mk _ d ⟨q, rfl⟩ d.2 hc _ dvd_rfl hc
     (by rw [Nat.div_self (Nat.pos_of_ne_zero (NeZero.ne _))]; exact Nat.coprime_one_left _)
+    _ dvd_rfl dvd_rfl {1} (by simp)
+  have hS : P.Sval = {1} := by simp [Parameters.Sval, P]
   exact ⟨⟨P.instHeegD.2, (P.coprime_N₁_d 0).coprime_mul_right⟩,
-    eventually_primeError_le_rpow P (by grind)⟩
+    by simpa [hS] using eventually_primeError_le_rpow P (by grind)⟩
 
 /-- Assume h: no Dirichlet L-function vanishes in Re s > 1/2 (the pole at s = 1 excepted). Then GRH
 holds: for χ of any modulus, every zero of L(s, χ) with 0 < Re s < 1 has Re s = 1/2. -/

@@ -95,10 +95,10 @@ lemma exists_data P {ε : ℝ} (e0 : 0 < ε / 6) (e1 : ε < 1 / 100) : ∀ᶠ x 
     cases t1 · ·; simp [*, P.placeClass_placeOfInt isCoprime_one_left.neg_left, Units.ext_iff,
     (ZMod.natCast_eq_zero_iff M _).2 k])
   -- the thick set is T translated by the places that are 1 modulo Q·3^c·2^s
-  set H := P.thickShifts s
+  set H := P.thickShiftsS s
   have hH : ∀ {m} (d : m ∣ P.N₁ s), m ∣ P.Q * towerDeg s → ∀ h ∈ H, P.placeClass d h = 1 :=
     fun d k h hh ↦ by rw [Parameters.placeClass_of_dvd (P.QB_dvd_N₁ s) k d,
-      P.placeClass_of_mem_thickShifts hh, map_one]
+      P.placeClass_of_mem_thickShifts (mem_filter.1 hh).1, map_one]
   have hTN₀ : ∀ σ ∈ T, P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) σ = -1 :=
     hTm _ (Nat.dvd_mul_right _ _)
   have h2 : 2 ^ (s + 1) ∣ P.Q * towerDeg s := by
@@ -116,11 +116,11 @@ lemma exists_data P {ε : ℝ} (e0 : 0 < ε / 6) (e1 : ε < 1 / 100) : ∀ᶠ x 
     (by simpa), by
     simp [pow_le_iff_le_log, le_pow_iff_log_le, (hp _).pos, exp_pos]; grind, ?_, ?_, #T,
     fun u ↦ by
-      rw [Balance.card_filter_image_mul _ H T (-1) hTN₀ P.injOn_thickShifts u]
-      exact if_congr (by rw [show u * (-1)⁻¹ = -u by simp]; exact P.exists_mem_thickShifts_iff (-u))
+      rw [Balance.card_filter_image_mul _ H T (-1) hTN₀ P.injOn_thickShiftsS u]
+      exact if_congr (by rw [show u * (-1)⁻¹ = -u by simp]; exact P.exists_mem_thickShiftsS_iff (-u))
         rfl rfl,
-    by rw [Balance.card_image_mul _ H T (-1) hTN₀ P.injOn_thickShifts, mul_right_comm,
-      P.card_thickShifts_mul, mul_comm]⟩, ?_⟩ <;>
+    by rw [Balance.card_image_mul _ H T (-1) hTN₀ P.injOn_thickShiftsS, mul_right_comm,
+      P.card_thickShiftsS_mul]; ring⟩, ?_⟩ <;>
     simp [m2.le, r2.le, ← absNorm_span_eq_mul_star, ← hα, nI, nJ, hp, hN]
   simp [W]; and_intros <;> nlinarith only [e0, e1, w2, lx, h3, hf, h5]
   iterate 2 simpa [pow_succ']

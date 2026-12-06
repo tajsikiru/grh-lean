@@ -131,6 +131,35 @@ lemma card_unitsMap_eq_one_mul {n m : ℕ} [NeZero n] (h : m ∣ n) :
   rw [← e, ← Fintype.card_subtype]
   exact congrArg (· * _) (Fintype.card_congr (Equiv.refl _))
 
+/-- All fibres of the reduction from units mod n to units mod m have the same size. -/
+lemma card_fibre_unitsMap {n m : ℕ} [NeZero n] (h : m ∣ n) (s : (ZMod m)ˣ) :
+    #{u : (ZMod n)ˣ | unitsMap h u = s} = #{u : (ZMod n)ˣ | unitsMap h u = 1} := by
+  obtain ⟨u₀, hu₀⟩ := unitsMap_surjective h s
+  apply card_nbij' (· * u₀⁻¹) (· * u₀)
+  · intro u hu
+    simp only [mem_coe, mem_filter, mem_univ, true_and] at hu ⊢
+    rw [map_mul, map_inv, hu, hu₀, mul_inv_cancel]
+  · intro u hu
+    simp only [mem_coe, mem_filter, mem_univ, true_and] at hu ⊢
+    rw [map_mul, hu, hu₀, one_mul]
+  · intro u _
+    simp
+  · intro u _
+    simp
+
+/-- The units mod n reducing into a set S of units mod m number #S φ(n)/φ(m). -/
+lemma card_unitsMap_mem_mul {n m : ℕ} [NeZero n] (h : m ∣ n) (S : Finset (ZMod m)ˣ) :
+    #{u : (ZMod n)ˣ | unitsMap h u ∈ S} * m.totient = #S * n.totient := by
+  rw [card_eq_sum_card_fiberwise (f := unitsMap h) (t := S) (fun u hu ↦ (mem_filter.1 hu).2)]
+  have e : ∀ b ∈ S, #{a ∈ ({u | unitsMap h u ∈ S} : Finset (ZMod n)ˣ) | unitsMap h a = b} =
+      #{u : (ZMod n)ˣ | unitsMap h u = 1} := fun b hb ↦ by
+    rw [← card_fibre_unitsMap h b, filter_filter]
+    congr 1
+    ext a
+    simp only [mem_filter, mem_univ, true_and]
+    exact ⟨fun h' ↦ h'.2, fun h' ↦ ⟨h' ▸ hb, h'⟩⟩
+  rw [sum_congr rfl e, sum_const, smul_eq_mul, mul_assoc, card_unitsMap_eq_one_mul]
+
 end ZMod
 
 namespace Parameters
@@ -239,6 +268,46 @@ lemma card_thickShifts_mul : #(P.thickShifts s) * P.Q.totient = P.N₀.totient :
     (fun v hv ↦ mem_filter.2 ⟨mem_univ _, P.unitsMap_placeClass_of_mem_thickShifts hv⟩)
     (fun v hv w hw e ↦ P.injOn_thickShifts hv hw e) (fun u hu ↦ ?_)
   obtain ⟨v, hv, e⟩ := P.exists_mem_thickShifts (s := s) (mem_filter.1 hu).2
+  exact ⟨v, hv, e⟩
+
+/-! The translates for a selected set S of classes modulo R: the translating places whose class
+modulo N₀ reduces into S. -/
+
+variable (s) in
+/-- The translating places whose class modulo N₀ reduces into S modulo R. -/
+noncomputable def thickShiftsS : Finset (P.Φ s) := (P.thickShifts s).filter fun v ↦
+  ZMod.unitsMap P.R_dvd_N₀ (P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v) ∈ P.S
+
+lemma injOn_thickShiftsS :
+    Set.InjOn (P.placeClass (P.N₀.dvd_mul_right (towerDeg s))) (P.thickShiftsS s) :=
+  P.injOn_thickShifts.mono (coe_subset.2 (filter_subset _ _))
+
+/-- A class modulo N₀ reducing into S is 1 modulo Q. -/
+lemma unitsMap_Q_eq_one_of_mem_S {u : (ZMod P.N₀)ˣ} (h : ZMod.unitsMap P.R_dvd_N₀ u ∈ P.S) :
+    ZMod.unitsMap P.Q_dvd_N₀ u = 1 :=
+  calc ZMod.unitsMap P.Q_dvd_N₀ u = ZMod.unitsMap P.Q_dvd_R (ZMod.unitsMap P.R_dvd_N₀ u) :=
+        (DFunLike.congr_fun (ZMod.unitsMap_comp P.Q_dvd_R P.R_dvd_N₀) u).symm
+    _ = 1 := P.S_ker _ h
+
+/-- The classes modulo N₀ of these places are exactly those reducing into S. -/
+lemma exists_mem_thickShiftsS_iff (u : (ZMod P.N₀)ˣ) :
+    (∃ v ∈ P.thickShiftsS s, P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v = u) ↔
+      ZMod.unitsMap P.R_dvd_N₀ u ∈ P.S := by
+  constructor
+  · rintro ⟨v, hv, rfl⟩
+    exact (mem_filter.1 hv).2
+  · intro h
+    obtain ⟨v, hv, e⟩ := P.exists_mem_thickShifts (s := s) (P.unitsMap_Q_eq_one_of_mem_S h)
+    exact ⟨v, mem_filter.2 ⟨hv, by rw [e]; exact h⟩, e⟩
+
+/-- There are #S φ(N₀)/φ(R) of them. -/
+lemma card_thickShiftsS_mul : #(P.thickShiftsS s) * P.R.totient = #P.S * P.N₀.totient := by
+  rw [← ZMod.card_unitsMap_mem_mul P.R_dvd_N₀ P.S]
+  congr 1
+  refine card_bij (fun v _ ↦ P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v)
+    (fun v hv ↦ mem_filter.2 ⟨mem_univ _, (mem_filter.1 hv).2⟩)
+    (fun v hv w hw e ↦ P.injOn_thickShiftsS hv hw e) (fun u hu ↦ ?_)
+  obtain ⟨v, hv, e⟩ := (P.exists_mem_thickShiftsS_iff (s := s) u).2 (mem_filter.1 hu).2
   exact ⟨v, hv, e⟩
 
 end Parameters

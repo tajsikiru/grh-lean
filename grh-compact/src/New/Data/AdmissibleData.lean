@@ -43,13 +43,13 @@ structure Data (P : Parameters) where
   norm_piG : piG * star piG = g 0 * g 1
   exists_prime_window : ∀ U ∈ Icc (100 * logB) (2 ^ s), ∃ p, p.Prime ∧ p ≡ 1 [MOD P.Mω s ^ 2] ∧
     log p ∈ Icc U (U + √logB)
-  /-- The thick places are balanced: B0 of them in each class modulo N₀ that is −1 modulo Q, the
-  selection modulus, and none in any other class. -/
+  /-- The thick places are balanced: B0 of them in each class modulo N₀ whose negative reduces into
+  the selected set S modulo R, and none in any other class. -/
   B0 : ℕ
   thick_balanced (u : (ZMod P.N₀)ˣ) : (thick.filter fun σ ↦
     P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) σ = u).card =
-    if ZMod.unitsMap P.Q_dvd_N₀ (-u) = 1 then B0 else 0
-  thick_card : thick.card * P.Q.totient = B0 * P.N₀.totient
+    if ZMod.unitsMap P.R_dvd_N₀ (-u) ∈ P.S then B0 else 0
+  thick_card : thick.card * P.R.totient = B0 * P.S.card * P.N₀.totient
 
 namespace Data
 
