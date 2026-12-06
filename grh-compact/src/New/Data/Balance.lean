@@ -36,6 +36,7 @@ lemma card_filter_image_mul (f : G →* U) (H T : Finset G) (c : U) (hT : ∀ σ
     rintro x ⟨a, b, ⟨ha, hb⟩, rfl⟩ hx
     exact hu ⟨a, ha, by rw [← hx, map_mul, hT b hb, mul_inv_cancel_right]⟩
 
+omit [DecidableEq U] in
 /-- Under the same hypotheses, H·T has #H·#T elements. -/
 lemma card_image_mul (f : G →* U) (H T : Finset G) (c : U) (hT : ∀ σ ∈ T, f σ = c)
     (hH : Set.InjOn f H) : #(image (fun p : G × G ↦ p.1 * p.2) (H ×ˢ T)) = #H * #T := by
@@ -75,6 +76,21 @@ lemma units_eq_of_unitsMap_eq {n a b : ℕ} [NeZero n] (h : a * b = n) (hab : a.
   Units.ext (eq_of_val_modEq h hab (val_modEq_of_unitsMap_eq da ha)
     (val_modEq_of_unitsMap_eq db hb))
 
+/-- Units modulo a and b, coprime with ab = n, come from a unit modulo n. -/
+lemma exists_unitsMap_eq {n a b : ℕ} [NeZero n] (h : a * b = n) (hab : a.Coprime b)
+    (da : a ∣ n) (db : b ∣ n) (α : (ZMod a)ˣ) (β : (ZMod b)ˣ) :
+    ∃ x : (ZMod n)ˣ, unitsMap da x = α ∧ unitsMap db x = β := by
+  have : NeZero a := ⟨fun ha ↦ NeZero.ne n (by rw [← h, ha, zero_mul])⟩
+  have : NeZero b := ⟨fun hb ↦ NeZero.ne n (by rw [← h, hb, mul_zero])⟩
+  let F : (ZMod n)ˣ → (ZMod a)ˣ × (ZMod b)ˣ := fun x ↦ (unitsMap da x, unitsMap db x)
+  have inj : Function.Injective F := fun x y e ↦
+    units_eq_of_unitsMap_eq h hab da db (congrArg Prod.fst e) (congrArg Prod.snd e)
+  have card : Fintype.card (ZMod n)ˣ = Fintype.card ((ZMod a)ˣ × (ZMod b)ˣ) := by
+    rw [Fintype.card_prod, card_units_eq_totient, card_units_eq_totient, card_units_eq_totient,
+      ← h, Nat.totient_mul hab]
+  obtain ⟨x, hx⟩ := ((Fintype.bijective_iff_injective_and_card F).2 ⟨inj, card⟩).2 (α, β)
+  exact ⟨x, congrArg Prod.fst hx, congrArg Prod.snd hx⟩
+
 end ZMod
 
 namespace Parameters
@@ -90,5 +106,83 @@ lemma eq_of_placeClass_eq {a b : ℕ} (h : a * b = P.N₁ s) (hab : a.Coprime b)
     (hb : P.placeClass db v = P.placeClass db w) : v = w := by
   rw [placeClass_apply, placeClass_apply] at ha hb
   exact (P.placeMulEquiv s).injective (ZMod.units_eq_of_unitsMap_eq h hab da db ha hb)
+
+/-- For coprime a, b with ab = N₁ and units α mod a, β mod b, some place has classes α and β. -/
+lemma exists_placeClass_eq {a b : ℕ} (h : a * b = P.N₁ s) (hab : a.Coprime b) (da : a ∣ P.N₁ s)
+    (db : b ∣ P.N₁ s) (α : (ZMod a)ˣ) (β : (ZMod b)ˣ) :
+    ∃ v : P.Φ s, P.placeClass da v = α ∧ P.placeClass db v = β := by
+  obtain ⟨x, hα, hβ⟩ := ZMod.exists_unitsMap_eq h hab da db α β
+  exact ⟨(P.placeMulEquiv s).symm x, by rw [placeClass_apply, MulEquiv.apply_symm_apply, hα],
+    by rw [placeClass_apply, MulEquiv.apply_symm_apply, hβ]⟩
+
+/-! The translates. With A = N₀/Q and B = Q·3^c·2^s we have AB = N₁, A prime to B; the places that
+are 1 modulo B are separated by their class modulo N₀, and these classes are exactly the classes
+that are 1 modulo Q. -/
+
+/-- The cofactor A = N₀/Q of the selection modulus. -/
+def QA := P.N₀ / P.Q
+
+lemma QA_mul_Q : P.QA * P.Q = P.N₀ := Nat.div_mul_cancel P.Q_dvd_N₀
+
+lemma QA_dvd_N₀ : P.QA ∣ P.N₀ := Dvd.intro _ P.QA_mul_Q
+
+lemma coprime_QA_Q : P.QA.Coprime P.Q := P.Q_compl.coprime_dvd_right (dvd_mul_left _ _)
+
+variable (s) in
+lemma QA_mul_QB : P.QA * (P.Q * towerDeg s) = P.N₁ s := by rw [← mul_assoc, QA_mul_Q]
+
+variable (s) in
+lemma coprime_QA_QB : P.QA.Coprime (P.Q * towerDeg s) := by
+  have h6 : P.QA.Coprime 6 := P.Q_compl.coprime_dvd_right (dvd_mul_right _ _)
+  show P.QA.Coprime (P.Q * (3 ^ (Nat.log 3 s + 5) * 2 ^ s))
+  exact P.coprime_QA_Q.mul_right ((Nat.Coprime.pow_right _ (h6.coprime_dvd_right (by norm_num))).mul_right
+    (Nat.Coprime.pow_right _ (h6.coprime_dvd_right (by norm_num))))
+
+variable (s) in
+lemma QA_dvd_N₁ : P.QA ∣ P.N₁ s := Dvd.intro _ (P.QA_mul_QB s)
+
+variable (s) in
+lemma QB_dvd_N₁ : P.Q * towerDeg s ∣ P.N₁ s := Dvd.intro_left _ (P.QA_mul_QB s)
+
+variable (s) in
+/-- The translating places: those that are 1 modulo B = Q·3^c·2^s. -/
+def thickShifts : Finset (P.Φ s) := {v | P.placeClass (P.QB_dvd_N₁ s) v = 1}
+
+lemma placeClass_of_mem_thickShifts {v} (hv : v ∈ P.thickShifts s) :
+    P.placeClass (P.QB_dvd_N₁ s) v = 1 := (mem_filter.1 hv).2
+
+/-- The class modulo N₀ is injective on the translating places. -/
+lemma injOn_thickShifts :
+    Set.InjOn (P.placeClass (P.N₀.dvd_mul_right (towerDeg s))) (P.thickShifts s) := by
+  intro v hv w hw e
+  refine P.eq_of_placeClass_eq (P.QA_mul_QB s) (P.coprime_QA_QB s) (P.QA_dvd_N₁ s)
+    (P.QB_dvd_N₁ s) ?_ ((P.placeClass_of_mem_thickShifts (mem_coe.1 hv)).trans
+    (P.placeClass_of_mem_thickShifts (mem_coe.1 hw)).symm)
+  rw [placeClass_of_dvd (P.N₀.dvd_mul_right _) P.QA_dvd_N₀ (P.QA_dvd_N₁ s) v,
+    placeClass_of_dvd (P.N₀.dvd_mul_right _) P.QA_dvd_N₀ (P.QA_dvd_N₁ s) w, e]
+
+/-- A translating place is 1 modulo Q. -/
+lemma unitsMap_placeClass_of_mem_thickShifts {v} (hv : v ∈ P.thickShifts s) :
+    ZMod.unitsMap P.Q_dvd_N₀ (P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v) = 1 := by
+  rw [← placeClass_of_dvd (P.N₀.dvd_mul_right _) P.Q_dvd_N₀ (P.Q_dvd_N₁ s),
+    placeClass_of_dvd (P.QB_dvd_N₁ s) (dvd_mul_right _ _) (P.Q_dvd_N₁ s),
+    P.placeClass_of_mem_thickShifts hv, map_one]
+
+/-- Every class modulo N₀ that is 1 modulo Q is the class of a translating place. -/
+lemma exists_mem_thickShifts {u : (ZMod P.N₀)ˣ} (hu : ZMod.unitsMap P.Q_dvd_N₀ u = 1) :
+    ∃ v ∈ P.thickShifts s, P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v = u := by
+  obtain ⟨v, hA, hB⟩ := P.exists_placeClass_eq (P.QA_mul_QB s) (P.coprime_QA_QB s)
+    (P.QA_dvd_N₁ s) (P.QB_dvd_N₁ s) (ZMod.unitsMap P.QA_dvd_N₀ u) 1
+  refine ⟨v, mem_filter.2 ⟨mem_univ _, hB⟩, ZMod.units_eq_of_unitsMap_eq P.QA_mul_Q P.coprime_QA_Q
+    P.QA_dvd_N₀ P.Q_dvd_N₀ ?_ ?_⟩
+  · rw [← placeClass_of_dvd (P.N₀.dvd_mul_right _) P.QA_dvd_N₀ (P.QA_dvd_N₁ s), hA]
+  · rw [← placeClass_of_dvd (P.N₀.dvd_mul_right _) P.Q_dvd_N₀ (P.Q_dvd_N₁ s), hu,
+      placeClass_of_dvd (P.QB_dvd_N₁ s) (dvd_mul_right _ _) (P.Q_dvd_N₁ s), hB, map_one]
+
+/-- The classes modulo N₀ of the translating places are exactly those that are 1 modulo Q. -/
+lemma exists_mem_thickShifts_iff (u : (ZMod P.N₀)ˣ) :
+    (∃ v ∈ P.thickShifts s, P.placeClass (P.N₀.dvd_mul_right (towerDeg s)) v = u) ↔
+      ZMod.unitsMap P.Q_dvd_N₀ u = 1 :=
+  ⟨fun ⟨_, hv, e⟩ ↦ e ▸ P.unitsMap_placeClass_of_mem_thickShifts hv, P.exists_mem_thickShifts⟩
 
 end Parameters

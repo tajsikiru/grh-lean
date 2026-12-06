@@ -187,6 +187,7 @@ lemma New.grh : DirichletLNonvanishingRightOfHalf := fun q _ χ ρ hρ pole zero
     simp [← natCast_eq_zero_iff, h]; norm_cast; simp [↓natCast_eq_zero_iff, ← mul_assoc,
       mul_dvd_mul_iff_right]
   let P := mk _ d ⟨q, rfl⟩ d.2 hc _ dvd_rfl hc
+    (by rw [Nat.div_self (Nat.pos_of_ne_zero (NeZero.ne _))]; exact Nat.coprime_one_left _)
   exact ⟨⟨P.instHeegD.2, (P.coprime_N₁_d 0).coprime_mul_right⟩,
     eventually_primeError_le_rpow P (by grind)⟩
 

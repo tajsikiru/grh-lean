@@ -33,6 +33,8 @@ modulus of the selected residue class, which the thick places carry. -/
   Q_dvd_N₀ : Q ∣ N₀
   /-- `d ≡ Q/2 - 1 mod Q`. -/
   d_congr_Q : Q ∣ 2 * (d + 1) ∧ ¬Q ∣ d + 1
+  /-- The cofactor N₀/Q is prime to 6Q: Q carries the full 2- and 3-parts of N₀. -/
+  Q_compl : (N₀ / Q).Coprime (6 * Q)
 
 namespace Parameters
 
