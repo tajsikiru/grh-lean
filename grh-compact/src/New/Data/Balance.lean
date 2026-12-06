@@ -76,7 +76,8 @@ lemma three_term_image_mul (φ : G →* U) (H T : Finset G) (hH : ∀ h ∈ H, �
   have key : ∀ x y z w, x ∈ H → z ∈ H → φ (x * y / (z * w)) = φ (y / w) := by
     intro x y z w hx hz
     rw [map_div, map_div, map_mul, map_mul, hH x hx, hH z hz, one_mul, one_mul]
-  rw [key _ _ _ _ ha' ha, key _ _ _ _ ha'' ha] at e ⊢
+  rw [key _ _ _ _ ha' ha, key _ _ _ _ ha'' ha] at e
+  rw [key _ _ _ _ ha' ha]
   exact t i j hi hij hj b hb b' hb' b'' hb'' e
 
 end Balance
@@ -125,7 +126,7 @@ lemma card_unitsMap_eq_one_mul {n m : ℕ} [NeZero n] (h : m ∣ n) :
     #{u : (ZMod n)ˣ | unitsMap h u = 1} * m.totient = n.totient := by
   have : NeZero m := ⟨fun hm ↦ NeZero.ne n (zero_dvd_iff.1 (hm ▸ h))⟩
   have e := (unitsMap h).ker.card_mul_index
-  rw [Subgroup.index_ker, (unitsMap_surjective h).range_eq, Nat.card_univ] at e
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 (unitsMap_surjective h), Subgroup.card_top] at e
   simp only [Nat.card_eq_fintype_card, card_units_eq_totient] at e
   rw [← e, ← Fintype.card_subtype]
   exact congrArg (· * _) (Fintype.card_congr (Equiv.refl _))

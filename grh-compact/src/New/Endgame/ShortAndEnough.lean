@@ -91,14 +91,15 @@ lemma Data.card_tops_mul_mem_thick (g : D.Φ) : #{τ ∈ D.tops | g * τ ∈ D.t
     exact ⟨hτ.2, by rw [map_mul, hτ.1, mul_one]⟩
   · intro σ hσ
     simp only [mem_coe, mem_filter, tops, mem_univ, true_and] at hσ ⊢
-    exact ⟨by rw [map_mul, map_inv, hσ.2, inv_mul_cancel], by rwa [mul_inv_cancel_left]⟩
+    exact ⟨by rw [map_mul, map_inv, hσ.2, inv_mul_cancel],
+      by first | exact hσ.1 | simpa only [mul_inv_cancel_left] using hσ.1⟩
   · intro τ _
     simp only [inv_mul_cancel_left]
   · intro σ _
     simp only [mul_inv_cancel_left]
 
 /-- λ_Q(ν) = λ₁(ν) if ν ≡ 1 mod Q, and 0 otherwise. -/
-lemma lambdaClass_eq_ite (d M ν : ℕ) :
+lemma lambdaClass_eq_ite (d M ν : ℕ) [Fact d.Prime] :
     lambdaClass d M ν = if (ν : ZMod M) = 1 then lambdaClass d 1 ν else 0 := by
   unfold lambdaClass
   split_ifs with h <;> simp [h, ArithmeticFunction.vonMangoldt.residueClass, Set.indicator]
