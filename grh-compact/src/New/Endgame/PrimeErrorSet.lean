@@ -14,7 +14,7 @@ open ArithmeticFunction DirichletCharacter Complex Finset Filter MeasureTheory N
 variable (d : ℕ) [Fact d.Prime] (M : ℕ) (S : Finset (ZMod M))
 
 /-- The weight Λ(ν)(1 − (ν/d)) if ν mod M lies in S, and 0 otherwise. -/
-def lambdaSet (ν : ℕ) : ℝ := (if (ν : ZMod M) ∈ S then Λ ν else 0) * (1 - chiK d ν)
+def lambdaSet (ν : ℕ) : ℝ := (if (ν : ZMod M) ∈ S then vonMangoldt ν else 0) * (1 - chiK d ν)
 
 /-- The sum y^{−r} ∑_{1≤ν≤y} λ_S(ν) ν^{r−1}, with λ_S = `lambdaSet`. -/
 def lambdaSetSum (r : ℕ) (y : ℝ) := (∑ k ∈ Icc 1 ⌊y⌋₊, lambdaSet d M S k / k * k ^ r) / y ^ r
@@ -42,13 +42,13 @@ lemma abs_lambdaSetSum_exp_le (r : ℕ) (v : ℝ) : |lambdaSetSum d M S r (rexp 
     lambdaSet_nonneg_and_abs_le, pow_le_pow_left₀, floor_le]
 
 /-- On units, the set weight is the character expansion with weights c_S. -/
-lemma lambdaSet_eq_sum (hS : ∀ a ∈ S, IsUnit a) (n : ℕ) :
-    ((if (n : ZMod M) ∈ S then Λ n else 0 : ℝ) : ℂ) =
-      (M.totient : ℂ)⁻¹ * ∑ ξ : DirichletCharacter ℂ M, coeffSet M S ξ * ξ n * Λ n := by
-  have e : ((if (n : ZMod M) ∈ S then Λ n else 0 : ℝ) : ℂ) = ∑ a ∈ S, (residueClass a n : ℂ) := by
+lemma lambdaSet_eq_sum [NeZero M] (hS : ∀ a ∈ S, IsUnit a) (n : ℕ) :
+    ((if (n : ZMod M) ∈ S then vonMangoldt n else 0 : ℝ) : ℂ) =
+      (M.totient : ℂ)⁻¹ * ∑ ξ : DirichletCharacter ℂ M, coeffSet M S ξ * ξ n * vonMangoldt n := by
+  have e : ((if (n : ZMod M) ∈ S then vonMangoldt n else 0 : ℝ) : ℂ) = ∑ a ∈ S, (residueClass a n : ℂ) := by
     rw [← ofReal_sum]
     congr 1
-    simp only [residueClass, Set.indicator, Set.mem_setOf_eq]
+    simp only [residueClass, Set.indicator, Set.mem_ofPred_eq]
     simp
   rw [e, sum_congr rfl fun a ha ↦ residueClass_apply (hS a ha) n, ← mul_sum, sum_comm]
   simp only [coeffSet, sum_mul]
