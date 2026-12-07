@@ -33,7 +33,8 @@ lemma IsPolar.add {E E' : ℝ → ℝ} {r r' : ℂ → ℂ} (h : IsPolar E r) (h
   · calc |E v + E' v| ≤ |E v| + |E' v| := abs_add_le _ _
       _ ≤ C * v.exp + C' * v.exp := add_le_add (hC v hv) (hC' v hv)
       _ = (C + C') * v.exp := by ring
-  · rw [e s hs, e' s hs, ← integral_add (integrableOn_laplace_of_abs_le m hC hs)
+  · beta_reduce
+    rw [e s hs, e' s hs, ← integral_add (integrableOn_laplace_of_abs_le m hC hs)
       (integrableOn_laplace_of_abs_le m' hC' hs)]
     congr 1
     funext v
@@ -81,7 +82,6 @@ lemma sum_coeffSet_pair_mul_order_eq_zero {M M' : ℕ} [NeZero M] [NeZero M'] (h
     have := (isPolar_primeErrorSet hS hco.1 hco.2).add (isPolar_primeErrorSet hS' hco.1 hco.2)
     convert this using 1
     funext s
-    beta_reduce
     rw [← add_div, ← add_div, ← sum_add_distrib]
     congr 2
     refine sum_congr rfl fun ξ _ ↦ ?_
@@ -186,7 +186,7 @@ theorem pair_relation {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 : 1 ∈ A) {ρ
   have Wre : ∀ η : DirichletCharacter ℂ 816, 0 ≤ (cK η + 1 - η s₀).re := by
     intro η
     rcases cK_eq_zero_or η with h0 | hall
-    · rcases ξ_s₀ η with h | h <;> simp [h0, h] <;> norm_num
+    · rcases ξ_s₀ η with h | h <;> simp [h0, h]
     · rw [cK_of_trivial η hall, hall _ s₀_mem_K]
       simp
   -- the sum of the two one-sided bounds
@@ -226,13 +226,13 @@ theorem entireL_ne_zero_of_odu_pair {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 
   have Wre : ∀ η : DirichletCharacter ℂ 816, 0 ≤ (cK η + 1 - η s₀).re := by
     intro η
     rcases cK_eq_zero_or η with h0 | hall
-    · rcases ξ_s₀ η with h | h <;> simp [h0, h] <;> norm_num
+    · rcases ξ_s₀ η with h | h <;> simp [h0, h]
     · rw [cK_of_trivial η hall, hall _ s₀_mem_K]
       simp
   have Wpos : 0 < (cK ξ + 1 - ξ s₀).re := by
     rcases hξ with h | hall
     · rcases cK_eq_zero_or ξ with h0 | hall'
-      · simp [h0, h] <;> norm_num
+      · simp [h0, h]
       · have := hall' _ s₀_mem_K
         rw [h] at this
         norm_num at this
