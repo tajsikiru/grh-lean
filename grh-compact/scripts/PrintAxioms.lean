@@ -1,6 +1,6 @@
 import Main
 import New.Selection816
-import New.OduCertFree
+import New.OduSymExample
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -19,3 +19,4 @@ import New.OduCertFree
 -- without the certificate: an Odù with its partner, and a single symmetric Odù
 #print axioms Odu816.entireL_ne_zero_of_odu_pair
 #print axioms Odu816.entireL_ne_zero_of_symOdu
+#print axioms Odu816.exists_isSymOdu
