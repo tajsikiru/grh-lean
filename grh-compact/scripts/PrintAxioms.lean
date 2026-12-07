@@ -1,6 +1,6 @@
 import Main
 import New.Selection816
-import New.Odu816
+import New.OduCertFree
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -15,3 +15,7 @@ import New.Odu816
 -- an Odù as the selector at modulus 816 (real-segment certificate as an explicit hypothesis)
 #print axioms Odu816.weighted_relation
 #print axioms Odu816.entireL_ne_zero_of_odu
+
+-- without the certificate: an Odù with its partner, and a single symmetric Odù
+#print axioms Odu816.entireL_ne_zero_of_odu_pair
+#print axioms Odu816.entireL_ne_zero_of_symOdu
