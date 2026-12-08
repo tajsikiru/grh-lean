@@ -1,3 +1,47 @@
+# This fork: the Odù as selector (branch `odu-selection`)
+
+This branch is the work of **Tajudeen Humble Sikiru** (Ahmadu Bello University, Zaria; UEIR
+Quantum Lab, Abuja). It builds on the compact edition of the proof by Luke Sernau and colleagues,
+described in the original README below, and changes it in three ways:
+
+1. **The selection modulus is separated from the field level.** The parameters carry three
+   moduli, `N₀` (field level), `Q` (where thick places are −1) and `R` (selection), and the
+   arguments about thick places need only `Q = 48` (times a power of 3).
+2. **One residue class is replaced by any balanced set of classes.** The volume argument then
+   bounds a prime sum over the set, and Landau's step gives a weighted relation among the zeros.
+3. **An Odù at modulus 816 is an admissible selector.** With no hypothesis beyond Lean's three
+   standard axioms, an Odù with its mirror partner, or a single symmetric Odù, excludes zeros in
+   Re s > 1/2 for every L-function modulo 816 whose 17-part is principal or odd.
+
+This is not a new proof of the Riemann Hypothesis: it is the existing proof with a new selector,
+and every function reached was already covered by it.
+
+**Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
+`Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
+`OduSymExample.lean`.
+**Files changed:** `Data/Different.lean`, `Data/AdmissibleData.lean`, `Data/DataExist.lean`,
+`Data/Magnitudes.lean`, `Columns/JetExponentBound.lean`, `Curve/DepthPairs.lean`,
+`Selmer/ThickSpacing.lean`, `Endgame/ShortAndEnough.lean`, `Main.lean`,
+`scripts/PrintAxioms.lean`. All other files are as in the original.
+
+**Main theorems:** `Odu816.entireL_ne_zero_of_odu_pair`, `Odu816.entireL_ne_zero_of_symOdu`,
+`Odu816.exists_isSymOdu`. Run `scripts/PrintAxioms.lean` to see that each depends only on
+`propext`, `Classical.choice` and `Quot.sound`.
+
+**Papers:**
+- T. H. Sikiru, *Where the Primes Are Chosen: The Alpöge–Claude Proof of the Riemann Hypothesis
+  Read Through Its Selector*, Zenodo, 2026. https://doi.org/10.5281/zenodo.24957384
+- T. H. Sikiru, *The Odù and the Riemann Hypothesis: A Map and a Test Bed*, Zenodo, 2026.
+  https://doi.org/10.5281/zenodo.24948085
+
+Both papers cite commit `d1b9d9a` of this branch. The Lean code was written with Claude
+(Anthropic) used as a tool, which is why the commits list Claude as author.
+The original code and this fork are under the Apache License 2.0 (see `LICENSE`).
+
+---
+
+*Original README of the compact edition follows.*
+
 # GRH for Dirichlet L-functions, in Lean 4
 
 Research artifact. Not maintained and not accepting contributions.
