@@ -17,6 +17,8 @@ the real-segment certificate, through the weighted relation. -/
 
 open Complex Finset Polynomial
 
+set_option maxRecDepth 20000
+
 namespace Odu816
 
 /-! Arithmetic of the units modulo 816. -/
@@ -96,7 +98,7 @@ lemma odd_pow_sum_eq_zero {w : ℂ} (hw : w ^ 16 = 1) (h1 : w ≠ 1) (h2 : w ≠
     ∑ j ∈ range 8, w ^ (2 * j + 1) = 0 := by
   have hsq : w ^ 2 ≠ 1 := by
     intro e
-    rcases mul_self_eq_one_iff.1 (by rw [← sq]; exact e) with e | e
+    rcases mul_self_eq_one_iff.1 (show w * w = 1 by rw [← sq]; exact e) with e | e
     exacts [h1 e, h2 e]
   have hs : ∑ j ∈ range 8, w ^ (2 * j + 1) = (∑ j ∈ range 8, (w ^ 2) ^ j) * w := by
     rw [sum_mul]
@@ -185,9 +187,11 @@ theorem entireL_ne_zero_of_odu_trace {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1
       entireL ξ x ≠ 0)
     (ξ : DirichletCharacter ℂ 816) (hξ : ξ s₀ = -1 ∨ ∀ s ∈ K, ξ s = 1) {ρ : ℂ}
     (hρ : 1 / 2 < ρ.re) : entireL ξ ρ ≠ 0 := by
-  have G := galois_trace (oduSet A) (fun η s ↦ η ↑(s⁻¹)) (fun η s ↦ apply_pow16 η _)
-    (fun η ↦ analyticOrderNatAt (entireL η) ρ) (weighted_relation hA cert hρ)
-  beta_reduce at G
+  have G : ∑ η : DirichletCharacter ℂ 816,
+      (∑ s ∈ oduSet A, ∑ j ∈ range 8, η ↑(s⁻¹) ^ (2 * j + 1)) *
+        (analyticOrderNatAt (entireL η) ρ : ℂ) = 0 :=
+    galois_trace (oduSet A) (fun η s ↦ η ↑(s⁻¹)) (fun η s ↦ apply_pow16 η _)
+      (fun η ↦ analyticOrderNatAt (entireL η) ρ) (weighted_relation hA cert hρ)
   have Wre : ∀ η : DirichletCharacter ℂ 816,
       0 ≤ (∑ s ∈ oduSet A, ∑ j ∈ range 8, η ↑(s⁻¹) ^ (2 * j + 1)).re := by
     intro η
