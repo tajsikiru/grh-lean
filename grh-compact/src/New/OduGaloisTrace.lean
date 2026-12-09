@@ -192,7 +192,8 @@ theorem entireL_ne_zero_of_odu_trace {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1
   have G : ∑ η : DirichletCharacter ℂ 816,
       (∑ s ∈ oduSet A, ∑ j ∈ range 8, η ↑(s⁻¹) ^ (2 * j + 1)) *
         (analyticOrderNatAt (entireL η) ρ : ℂ) = 0 :=
-    galois_trace (oduSet A) (fun η s ↦ η ↑(s⁻¹)) hw
+    galois_trace (ι := DirichletCharacter ℂ 816) (oduSet A)
+      (fun (η : DirichletCharacter ℂ 816) (s : (ZMod 816)ˣ) ↦ η ↑(s⁻¹)) hw
       (fun η ↦ analyticOrderNatAt (entireL η) ρ) (weighted_relation hA cert hρ)
   have Wre : ∀ η : DirichletCharacter ℂ 816,
       0 ≤ (∑ s ∈ oduSet A, ∑ j ∈ range 8, η ↑(s⁻¹) ^ (2 * j + 1)).re := by
