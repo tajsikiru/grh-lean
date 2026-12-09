@@ -18,14 +18,16 @@ and every function reached was already covered by it.
 
 **Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
 `Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
-`OduSymExample.lean`.
+`OduSymExample.lean`, `OduGaloisTrace.lean`.
 **Files changed:** `Data/Different.lean`, `Data/AdmissibleData.lean`, `Data/DataExist.lean`,
 `Data/Magnitudes.lean`, `Columns/JetExponentBound.lean`, `Curve/DepthPairs.lean`,
 `Selmer/ThickSpacing.lean`, `Endgame/ShortAndEnough.lean`, `Main.lean`,
 `scripts/PrintAxioms.lean`. All other files are as in the original.
 
 **Main theorems:** `Odu816.entireL_ne_zero_of_odu_pair`, `Odu816.entireL_ne_zero_of_symOdu`,
-`Odu816.exists_isSymOdu`. Run `scripts/PrintAxioms.lean` to see that each depends only on
+`Odu816.exists_isSymOdu`, and `Odu816.entireL_ne_zero_of_odu_trace` (added after the papers:
+through the Galois trace over ℚ(ζ₁₆), every Odù containing 1 alone gives the same conclusion,
+with the real-segment certificate as a hypothesis). Run `scripts/PrintAxioms.lean` to see that each depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
 
 **Papers:**
