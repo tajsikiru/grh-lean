@@ -1,6 +1,6 @@
 import Main
 import New.Selection816
-import New.OduGaloisTrace
+import New.OduRotation
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -23,3 +23,6 @@ import New.OduGaloisTrace
 
 -- one Odù alone, through the Galois trace (with the certificate)
 #print axioms Odu816.entireL_ne_zero_of_odu_trace
+
+-- one Odù and its own rotations, no certificate
+#print axioms Odu816.entireL_ne_zero_of_odu_rotations
