@@ -18,7 +18,7 @@ and every function reached was already covered by it.
 
 **Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
 `Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
-`OduSymExample.lean`, `OduGaloisTrace.lean`.
+`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`.
 **Files changed:** `Data/Different.lean`, `Data/AdmissibleData.lean`, `Data/DataExist.lean`,
 `Data/Magnitudes.lean`, `Columns/JetExponentBound.lean`, `Curve/DepthPairs.lean`,
 `Selmer/ThickSpacing.lean`, `Endgame/ShortAndEnough.lean`, `Main.lean`,
@@ -27,7 +27,9 @@ and every function reached was already covered by it.
 **Main theorems:** `Odu816.entireL_ne_zero_of_odu_pair`, `Odu816.entireL_ne_zero_of_symOdu`,
 `Odu816.exists_isSymOdu`, and `Odu816.entireL_ne_zero_of_odu_trace` (added after the papers:
 through the Galois trace over ℚ(ζ₁₆), every Odù containing 1 alone gives the same conclusion,
-with the real-segment certificate as a hypothesis). Run `scripts/PrintAxioms.lean` to see that each depends only on
+with the real-segment certificate as a hypothesis), and `Odu816.entireL_ne_zero_of_odu_rotations`
+(also added after the papers: an Odù together with its own rotations u⁻¹S_A, u ∈ S_A, gives the
+same conclusion with no certificate, through the weights |c_A(ξ)|²). Run `scripts/PrintAxioms.lean` to see that each depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
 
 **Papers:**
