@@ -40,7 +40,10 @@ Odù's difference weight W_A has Fourier coefficients |c_A(χ)|², so it carries
 matching excess +μ_A whenever the principal order vanishes, as at a real point of the strip
 (`OduExcess.residue_compWeight`). The excess is strict as soon as a character with a zero has
 c_A(χ) ≠ 0 (`OduExcess.spectralMass_pos`). For an Odù at modulus 816 that holds for every
-character whose 17-part is odd or principal (`Odu816.odu_excess`). The orders of the L-functions
+character whose 17-part is odd or principal (`Odu816.odu_excess`). A weighted pigeonhole on the residues then names one class: some residue class a ≠ 1,
+lying where W_A(a) < |A|, has residue of positive real part (`OduExcess.exists_class_excess`,
+`Odu816.odu_excess_class`). That is the class with r_C(ρ) > 0 that their proof chooses
+existentially. The orders of the L-functions
 enter as an arbitrary function, so this is a statement about the structure of the argument, not
 about any particular zero.
 
