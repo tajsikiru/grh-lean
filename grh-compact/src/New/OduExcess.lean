@@ -28,6 +28,9 @@ L-functions is assumed. -/
 
 open Complex Finset
 
+set_option maxRecDepth 20000
+set_option linter.unusedSectionVars false
+
 namespace OduExcess
 
 variable {N : ℕ} [NeZero N]
@@ -45,7 +48,7 @@ noncomputable def coeff (A : Finset (ZMod N)ˣ) (χ : DirichletCharacter ℂ N) 
   ∑ v ∈ A, χ ↑(v⁻¹)
 
 /-- The difference weight W_A(a) = #{(u, v) ∈ A × A : u⁻¹ v = a}. -/
-def diffWeight (A : Finset (ZMod N)ˣ) (a : (ZMod N)ˣ) : ℕ :=
+noncomputable def diffWeight (A : Finset (ZMod N)ˣ) (a : (ZMod N)ˣ) : ℕ :=
   #((A ×ˢ A).filter fun p ↦ p.1⁻¹ * p.2 = a)
 
 /-- The complementary weight |A| − W_A. -/
@@ -108,7 +111,7 @@ lemma sum_units_inv_eq_zero {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
         rw [mul_sum]
         refine sum_congr rfl fun a _ ↦ ?_
         rw [mul_inv_rev, inv_inv, Units.val_mul, map_mul]
-    _ = ∑ a : (ZMod N)ˣ, χ ↑(a⁻¹) := (Equiv.mulRight b⁻¹).sum_comp (fun a ↦ χ ↑(a⁻¹))
+    _ = ∑ a : (ZMod N)ˣ, χ ↑(a⁻¹) := (Equiv.mulRight (b⁻¹ : (ZMod N)ˣ)).sum_comp (fun a : (ZMod N)ˣ ↦ χ ↑(a⁻¹))
 
 lemma fourier_const_of_ne_one (c : ℂ) {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
     fourier (fun _ ↦ c) χ = 0 := by
