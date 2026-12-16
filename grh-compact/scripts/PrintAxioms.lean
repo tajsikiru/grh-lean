@@ -1,6 +1,7 @@
 import Main
 import New.Selection816
 import New.OduRotation
+import New.OduExcess
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -26,3 +27,9 @@ import New.OduRotation
 
 -- one Odù and its own rotations, no certificate
 #print axioms Odu816.entireL_ne_zero_of_odu_rotations
+
+-- where the excess of primes must lie (residue algebra of the explicit formula)
+#print axioms OduExcess.residue_diffWeight
+#print axioms OduExcess.residue_compWeight
+#print axioms OduExcess.spectralMass_pos
+#print axioms Odu816.odu_excess
