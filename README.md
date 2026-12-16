@@ -18,7 +18,7 @@ and every function reached was already covered by it.
 
 **Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
 `Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
-`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`.
+`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`, `OduExcess.lean`.
 **Files changed:** `Data/Different.lean`, `Data/AdmissibleData.lean`, `Data/DataExist.lean`,
 `Data/Magnitudes.lean`, `Columns/JetExponentBound.lean`, `Curve/DepthPairs.lean`,
 `Selmer/ThickSpacing.lean`, `Endgame/ShortAndEnough.lean`, `Main.lean`,
@@ -29,7 +29,22 @@ and every function reached was already covered by it.
 through the Galois trace over ℚ(ζ₁₆), every Odù containing 1 alone gives the same conclusion,
 with the real-segment certificate as a hypothesis), and `Odu816.entireL_ne_zero_of_odu_rotations`
 (also added after the papers: an Odù together with its own rotations u⁻¹S_A, u ∈ S_A, gives the
-same conclusion with no certificate, through the weights |c_A(ξ)|²). Run `scripts/PrintAxioms.lean` to see that each depends only on
+same conclusion with no certificate, through the weights |c_A(ξ)|²). 
+
+**Where the excess of primes lies** (`OduExcess.lean`, added 16 December 2026). OpenAI's proof of
+the extended Riemann hypothesis (December 2026) turns a zero off the line into an excess of primes
+in one Frobenius class, chosen existentially. For K = ℚ(ζ_N) a Frobenius class is a residue class,
+and this file records the residue algebra of their explicit formula for a set of residues A. The
+Odù's difference weight W_A has Fourier coefficients |c_A(χ)|², so it carries a deficit −μ_A ≤ 0
+(`OduExcess.residue_diffWeight`). The complementary counting weight |A| − W_A then carries the
+matching excess +μ_A whenever the principal order vanishes, as at a real point of the strip
+(`OduExcess.residue_compWeight`). The excess is strict as soon as a character with a zero has
+c_A(χ) ≠ 0 (`OduExcess.spectralMass_pos`). For an Odù at modulus 816 that holds for every
+character whose 17-part is odd or principal (`Odu816.odu_excess`). The orders of the L-functions
+enter as an arbitrary function, so this is a statement about the structure of the argument, not
+about any particular zero.
+
+Run `scripts/PrintAxioms.lean` to see that each depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
 
 **Papers:**
