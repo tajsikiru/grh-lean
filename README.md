@@ -43,7 +43,10 @@ c_A(χ) ≠ 0 (`OduExcess.spectralMass_pos`). For an Odù at modulus 816 that ho
 character whose 17-part is odd or principal (`Odu816.odu_excess`). A weighted pigeonhole on the residues then names one class: some residue class a ≠ 1,
 lying where W_A(a) < |A|, has residue of positive real part (`OduExcess.exists_class_excess`,
 `Odu816.odu_excess_class`). That is the class with r_C(ρ) > 0 that their proof chooses
-existentially. The orders of the L-functions
+existentially. For an Odù this class is only known to be a ≠ 1, because the stabiliser of S_A
+is trivial. For the 16 symmetric Odù, whose weights all have Re c_B(χ) ≥ 0, the eight hours of S_B
+carry a net deficit, and the excess class can be found outside them
+(`OduExcess.exists_class_outside`, `Odu816.symOdu_excess_outside`). The orders of the L-functions
 enter as an arbitrary function, so this is a statement about the structure of the argument, not
 about any particular zero.
 
