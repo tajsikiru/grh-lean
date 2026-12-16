@@ -35,3 +35,5 @@ import New.OduExcess
 #print axioms Odu816.odu_excess
 #print axioms OduExcess.exists_class_excess
 #print axioms Odu816.odu_excess_class
+#print axioms OduExcess.exists_class_outside
+#print axioms Odu816.symOdu_excess_outside

@@ -217,6 +217,52 @@ theorem exists_class_excess (A : Finset (ZMod N)ˣ) (n : DirichletCharacter ℂ 
     · rw [heq, Nat.sub_self, Nat.cast_zero, zero_mul]
   linarith
 
+/-- The Fourier coefficient of the indicator of S is c_S. -/
+lemma fourier_indicator (S : Finset (ZMod N)ˣ) (χ : DirichletCharacter ℂ N) :
+    fourier (fun b ↦ if b ∈ S then (1 : ℂ) else 0) χ = coeff S χ := by
+  simp only [fourier, coeff, ite_mul, one_mul, zero_mul]
+  exact sum_ite_mem_eq S (fun b ↦ χ ↑(b⁻¹))
+
+/-- The classes outside S together carry residue (1/φ(N)) ∑_χ c_S(χ) n_χ. -/
+lemma residue_compl_indicator (S : Finset (ZMod N)ˣ) (n : DirichletCharacter ℂ N → ℕ)
+    (hn : n 1 = 0) : residue (fun b ↦ 1 - if b ∈ S then (1 : ℂ) else 0) n =
+      ((((Nat.totient N : ℝ))⁻¹ : ℝ) : ℂ) * ∑ χ, coeff S χ * (n χ : ℂ) := by
+  have hf : ∀ χ, fourier (fun b ↦ 1 - if b ∈ S then (1 : ℂ) else 0) χ =
+      fourier (fun _ ↦ (1 : ℂ)) χ - coeff S χ := by
+    intro χ
+    rw [← fourier_indicator]
+    simp only [fourier, sub_mul, sum_sub_distrib]
+  simp only [residue, hf, sub_mul, sum_sub_distrib, sum_fourier_const_mul _ n hn, zero_sub]
+  push_cast
+  ring
+
+/-- Localisation. If every c_S(χ) has non-negative real part, the classes of S carry a net
+deficit, and a class with residue of positive real part can be found outside S, as soon as one
+character with a zero has Re c_S(χ) > 0. -/
+theorem exists_class_outside (S : Finset (ZMod N)ˣ) (n : DirichletCharacter ℂ N → ℕ)
+    (hn : n 1 = 0) (hre : ∀ χ, 0 ≤ (coeff S χ).re)
+    (hs : ∃ χ, n χ ≠ 0 ∧ 0 < (coeff S χ).re) :
+    ∃ a, a ∉ S ∧ 0 < (residue (fun b ↦ if b = a then (1 : ℂ) else 0) n).re := by
+  by_contra hc
+  push_neg at hc
+  have hpos : 0 < (residue (fun b ↦ 1 - if b ∈ S then (1 : ℂ) else 0) n).re := by
+    rw [residue_compl_indicator S n hn, re_ofReal_mul, re_sum]
+    obtain ⟨χ, hnχ, hcχ⟩ := hs
+    refine mul_pos (inv_pos.2 (by exact_mod_cast Nat.totient_pos.2 (NeZero.pos N)))
+      (sum_pos' (fun η _ ↦ ?_) ⟨χ, mem_univ _, ?_⟩)
+    · simp only [mul_re, natCast_re, natCast_im, mul_zero, sub_zero]
+      exact mul_nonneg (hre η) (Nat.cast_nonneg _)
+    · simp only [mul_re, natCast_re, natCast_im, mul_zero, sub_zero]
+      exact mul_pos hcχ (by exact_mod_cast Nat.pos_of_ne_zero hnχ)
+  have hle : (residue (fun b ↦ 1 - if b ∈ S then (1 : ℂ) else 0) n).re ≤ 0 := by
+    rw [residue_eq_sum, re_sum]
+    refine sum_nonpos fun a _ ↦ ?_
+    by_cases ha : a ∈ S
+    · simp [ha]
+    · simp only [ha, ↓reduceIte, sub_zero, one_mul]
+      exact hc a ha
+  linarith
+
 end OduExcess
 
 namespace Odu816
@@ -256,5 +302,27 @@ theorem odu_excess_class {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 : 1 ∈ A)
     ∃ a : (ZMod 816)ˣ, a ≠ 1 ∧ diffWeight (oduSet A) a < #(oduSet A) ∧
       0 < (residue (fun b ↦ if b = a then (1 : ℂ) else 0) n).re :=
   exists_class_excess _ n hn1 (odu_excess hA h1 n hn1 h).2.2
+
+/-- For a symmetric Odù B the excess lies outside its own hours: under the hypotheses of
+`odu_excess`, some class a ∉ S_B has residue of positive real part. -/
+theorem symOdu_excess_outside {A : Finset (ZMod 17)ˣ} (hA : IsSymOdu A)
+    (n : DirichletCharacter ℂ 816 → ℕ) (hn1 : n 1 = 0)
+    (h : ∃ ξ : DirichletCharacter ℂ 816, n ξ ≠ 0 ∧ (ξ s₀ = -1 ∨ ∀ s ∈ K, ξ s = 1)) :
+    ∃ a : (ZMod 816)ˣ, a ∉ oduSet A ∧
+      0 < (residue (fun b ↦ if b = a then (1 : ℂ) else 0) n).re := by
+  refine exists_class_outside (oduSet A) n hn1 (fun χ ↦ re_coeff_nonneg hA χ) ?_
+  obtain ⟨ξ, hn, hξ⟩ := h
+  refine ⟨ξ, hn, ?_⟩
+  show 0 < (∑ s ∈ oduSet A, ξ ↑(s⁻¹)).re
+  rcases hξ with h | hall
+  · rw [re_coeff_of_odd hA ξ h]
+    norm_num
+  · have h0 : ξ s₀ = 1 := hall _ s₀_mem_K
+    have e := two_mul_coeff_of_even hA.1 ξ h0
+    have hc : ∑ s ∈ oduSet A, ξ ↑(s⁻¹) = cK ξ / 2 := by rw [← e]; ring
+    rw [hc, cK_of_trivial ξ hall]
+    have hK : (0 : ℝ) < #K := by exact_mod_cast card_pos.2 ⟨1, one_mem_K⟩
+    rw [show (#K : ℂ) / 2 = (((#K : ℝ) / 2 : ℝ) : ℂ) by simp, ofReal_re]
+    exact div_pos hK two_pos
 
 end Odu816
