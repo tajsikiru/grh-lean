@@ -33,3 +33,5 @@ import New.OduExcess
 #print axioms OduExcess.residue_compWeight
 #print axioms OduExcess.spectralMass_pos
 #print axioms Odu816.odu_excess
+#print axioms OduExcess.exists_class_excess
+#print axioms Odu816.odu_excess_class

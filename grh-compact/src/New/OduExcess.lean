@@ -168,6 +168,55 @@ theorem spectralMass_pos (A : Finset (ZMod N)ˣ) (n : DirichletCharacter ℂ N �
     ⟨χ, mem_univ _, mul_pos (normSq_pos.2 hc) ?_⟩)
   exact_mod_cast Nat.pos_of_ne_zero hn
 
+/-- The residue of the single class a: OpenAI's r_C(ρ) for C = {a}. -/
+lemma fourier_single (a : (ZMod N)ˣ) (χ : DirichletCharacter ℂ N) :
+    fourier (fun b ↦ if b = a then (1 : ℂ) else 0) χ = χ ↑(a⁻¹) := by
+  simp [fourier]
+
+/-- The residue is linear in the weight: r_W = ∑_a W(a) r_{a}. -/
+lemma residue_eq_sum (W : (ZMod N)ˣ → ℂ) (n : DirichletCharacter ℂ N → ℕ) :
+    residue W n = ∑ a, W a * residue (fun b ↦ if b = a then (1 : ℂ) else 0) n := by
+  simp only [residue, fourier_single]
+  simp only [fourier, sum_mul, mul_sum]
+  rw [sum_comm]
+  exact sum_congr rfl fun a _ ↦ sum_congr rfl fun χ _ ↦ by ring
+
+/-- The identity class is covered |A| times: W_A(1) ≥ |A|. -/
+lemma card_le_diffWeight_one (A : Finset (ZMod N)ˣ) : #A ≤ diffWeight A 1 := by
+  rw [diffWeight]
+  refine card_le_card_of_injOn (fun u ↦ (u, u)) (by
+    intro u hu
+    exact mem_filter.2 ⟨mem_product.2 ⟨hu, hu⟩, inv_mul_cancel u⟩) ?_
+  intro u _ v _ h
+  exact congrArg Prod.fst h
+
+/-- The class. If the spectral mass is positive and the principal order vanishes, some single
+residue class a ≠ 1 with W_A(a) < |A| has residue of positive real part. This is the class with
+r_C(ρ) > 0 that OpenAI's proof chooses existentially; here it is located off the Odù's difference
+set, where the complementary weight lives. -/
+theorem exists_class_excess (A : Finset (ZMod N)ˣ) (n : DirichletCharacter ℂ N → ℕ)
+    (hn : n 1 = 0) (hpos : 0 < spectralMass A n) :
+    ∃ a, a ≠ 1 ∧ diffWeight A a < #A ∧
+      0 < (residue (fun b ↦ if b = a then (1 : ℂ) else 0) n).re := by
+  by_contra hc
+  have h : ∀ a, diffWeight A a < #A →
+      (residue (fun b ↦ if b = a then (1 : ℂ) else 0) n).re ≤ 0 := by
+    intro a ha
+    by_contra hr
+    refine hc ⟨a, ?_, ha, lt_of_not_ge hr⟩
+    rintro rfl
+    exact absurd (card_le_diffWeight_one A) (not_le.2 ha)
+  have e := congrArg re (residue_compWeight A n hn)
+  rw [ofReal_re, residue_eq_sum, re_sum] at e
+  have hs : ∑ a, (compWeight A a * residue (fun b ↦ if b = a then (1 : ℂ) else 0) n).re ≤ 0 := by
+    refine sum_nonpos fun a _ ↦ ?_
+    rw [compWeight_eq_natCast]
+    simp only [mul_re, natCast_re, natCast_im, zero_mul, mul_zero, sub_zero]
+    rcases lt_or_eq_of_le (diffWeight_le A a) with hlt | heq
+    · exact mul_nonpos_iff.2 (Or.inl ⟨Nat.cast_nonneg _, h a hlt⟩)
+    · rw [heq, Nat.sub_self, Nat.cast_zero, zero_mul]
+  linarith
+
 end OduExcess
 
 namespace Odu816
@@ -197,5 +246,15 @@ theorem odu_excess {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 : 1 ∈ A)
     rw [hc, cK_of_trivial ξ hall]
     have hK : (#K : ℂ) ≠ 0 := by exact_mod_cast (card_pos.2 ⟨1, one_mem_K⟩).ne'
     exact div_ne_zero hK two_ne_zero
+
+/-- The Odù names the class. Under the hypotheses of `odu_excess`, some residue class a ≠ 1
+modulo 816, lying where the Odù's difference weight is below |S_A|, has residue of positive real
+part: a class of the kind OpenAI's proof needs, located by the Odù. -/
+theorem odu_excess_class {A : Finset (ZMod 17)ˣ} (hA : IsOdu A) (h1 : 1 ∈ A)
+    (n : DirichletCharacter ℂ 816 → ℕ) (hn1 : n 1 = 0)
+    (h : ∃ ξ : DirichletCharacter ℂ 816, n ξ ≠ 0 ∧ (ξ s₀ = -1 ∨ ∀ s ∈ K, ξ s = 1)) :
+    ∃ a : (ZMod 816)ˣ, a ≠ 1 ∧ diffWeight (oduSet A) a < #(oduSet A) ∧
+      0 < (residue (fun b ↦ if b = a then (1 : ℂ) else 0) n).re :=
+  exists_class_excess _ n hn1 (odu_excess hA h1 n hn1 h).2.2
 
 end Odu816
