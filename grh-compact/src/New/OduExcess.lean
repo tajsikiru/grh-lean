@@ -111,7 +111,7 @@ lemma sum_units_inv_eq_zero {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
         rw [mul_sum]
         refine sum_congr rfl fun a _ ↦ ?_
         rw [mul_inv_rev, inv_inv, Units.val_mul, map_mul]
-    _ = ∑ a : (ZMod N)ˣ, χ ↑(a⁻¹) := (Equiv.mulRight (b⁻¹ : (ZMod N)ˣ)).sum_comp (fun a : (ZMod N)ˣ ↦ χ ↑(a⁻¹))
+    _ = ∑ a : (ZMod N)ˣ, χ ↑(a⁻¹) := Equiv.sum_comp (Equiv.mulRight (b⁻¹ : (ZMod N)ˣ)) (fun a : (ZMod N)ˣ ↦ χ ↑(a⁻¹))
 
 lemma fourier_const_of_ne_one (c : ℂ) {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
     fourier (fun _ ↦ c) χ = 0 := by
