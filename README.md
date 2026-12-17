@@ -46,7 +46,7 @@ lying where W_A(a) < |A|, has residue of positive real part (`OduExcess.exists_c
 existentially. For an Odù this class is only known to be a ≠ 1, because the stabiliser of S_A
 is trivial. For the 16 symmetric Odù, whose weights all have Re c_B(χ) ≥ 0, the eight hours of S_B
 carry a net deficit, and the excess class can be found outside them
-(`OduExcess.exists_class_outside`, `Odu816.symOdu_excess_outside`). The orders of the L-functions
+(`OduExcess.exists_class_outside`, `Odu816.symOdu_excess_outside`). These results are the subject of T. H. Sikiru, *One Sign, Two Proofs: The Odù Where the Alpöge–Claude and OpenAI Proofs Choose Their Primes*, Zenodo, 2026, https://doi.org/10.5281/zenodo.25345111. The orders of the L-functions
 enter as an arbitrary function, so this is a statement about the structure of the argument, not
 about any particular zero.
 
