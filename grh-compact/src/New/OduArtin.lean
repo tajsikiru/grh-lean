@@ -102,7 +102,7 @@ lemma conj_fourier_expand (F w : H → ℂ) :
     _ = ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, (starRingEnd ℂ) (OduGeneral.fourier F ψ) * OduGeneral.fourier w ψ := by
         rw [sum_comm, mul_sum]
         refine sum_congr rfl fun ψ _ ↦ ?_
-        rw [OduGeneral.fourier, mul_sum, mul_sum]
+        simp only [OduGeneral.fourier, mul_sum]
 
 /-- The real part of an H-level residue. -/
 lemma re_residue_form (F : (H →* ℂ) → ℂ) (n : (H →* ℂ) → ℕ) :
