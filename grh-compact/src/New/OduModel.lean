@@ -30,13 +30,12 @@ lemma eps_mul_eps : eps * eps = 1 := by
   rw [eps, ← ofAdd_add, show (1 + 1 : ZMod 2) = 0 from rfl, ofAdd_zero]
 
 lemma C2_cases (x : C2) : x = 1 ∨ x = eps := by
-  have hx : x = Multiplicative.ofAdd (Multiplicative.toAdd x) := rfl
-  generalize Multiplicative.toAdd x = a at hx
-  subst hx
-  have ha : a = 0 ∨ a = 1 := by fin_cases a <;> simp
-  rcases ha with rfl | rfl
-  · left; rfl
-  · right; rfl
+  have key : ∀ b : ZMod 2, Multiplicative.ofAdd b = (1 : C2) ∨ Multiplicative.ofAdd b = eps := by
+    intro b
+    fin_cases b
+    · left; rfl
+    · right; rfl
+  exact key (Multiplicative.toAdd x)
 
 lemma univ_C2 : (univ : Finset C2) = {1, eps} := by
   ext x
