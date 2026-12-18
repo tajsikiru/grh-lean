@@ -1,0 +1,323 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,tabularx}
+\usepackage[margin=1in]{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\captionsetup[table]{position=top,skip=6pt}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\Odu}{Od\`u}
+\newcommand{\Ifa}{If\'a}
+\newcommand{\Esu}{\`E\d{s}\`u}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\renewcommand{\Re}{\operatorname{Re}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\let\oldus\_
+\renewcommand{\_}{\oldus\allowbreak}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{Reading Central Zeros from the Primes:\\
+A Pre-Registered Blind Test in Twenty-Four Quaternion Fields}
+
+\author{Tajudeen Humble Sikiru\\
+\small Department of Computer Engineering, Ahmadu Bello University, Zaria, Nigeria\\
+\small UEIR Quantum Lab, Abuja, Nigeria\\
+\small \texttt{thsikiru@abu.edu.ng} $\cdot$ \texttt{thsikiru@ranaworldtech.com}}
+
+\date{18 December 2026}
+
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A zero of an Artin $L$-function at the central point $s=1/2$ leaves a measurable trace in the primes:
+in a field with Galois group $Q_8$, the theorems of the previous paper of this series place its residue
+at the central involution, so that the weighted count of primes with Frobenius $-1$ exceeds that of the
+identity class by $m\sqrt x$ on average, where $m$ is the order of the zero. We tested whether this can
+be read in the opposite direction, from the primes to the zeros, without knowing the answer. Twenty-four
+quaternion fields were constructed, the test and its decision rule were registered publicly, every prime
+up to $10^9$ in every field was counted by Frobenius class, and the predictions were committed, all
+before any root number or $L$-value of these fields was computed. The primes called 22 of the 23 test
+fields correctly, and the control. The single miss was then explained exactly: that field has a zero at
+height $0.079$ above the central point, which over the counted range cannot be told apart from a zero at
+the centre. More strongly, the statistic predicted for each field from the actual zeros of its
+$L$-function reproduces the value measured from its primes in all 24 fields, with correlation $0.99995$
+and a mean difference of $0.010$. The primes therefore carry the low zeros of these $L$-functions
+quantitatively, and the limit of what they can resolve is set by the length of the range counted. Every
+step is reproducible from public code, and the commits carry the order in which it was done.
+\end{abstract}
+
+\section{Introduction}
+
+The influence of zeros on primes is usually read in one direction. The explicit formula expresses a
+count of primes through the zeros of $L$-functions, and a zero at the central point $s=1/2$ produces a
+lasting bias between Frobenius classes, the phenomenon studied by Rubinstein and Sarnak and, for
+quaternion fields, by Ng, Bailleul, and Fiorilli and Jouve~\cite{RS,Ng,Bailleul,FJ}. The previous paper of
+this series proved, for every finite Galois group, where such a zero places its residue among the
+Frobenius classes, and confirmed in Serre's quaternion field that the primes up to $10^{10}$ show the
+excess where and as large as predicted~\cite{Galois}.
+
+This paper turns the question around. Given only the primes of a field, can one tell whether its
+$L$-function vanishes at the central point? To make the answer trustworthy the test was run blind and
+registered in advance, in a public repository whose commits fix the order of events.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{A pre-registered blind test in mathematics.} Twenty-four quaternion fields, a fixed statistic
+  and decision rule, and predictions committed before any root number or $L$-value was computed
+  (Section~\ref{sec:protocol}).
+\item \emph{The outcome.} 22 of 23 test fields called correctly from their primes alone, and the
+  control (Section~\ref{sec:results}).
+\item \emph{An exact account of the whole data set.} For every field, the statistic predicted from the
+  zeros of its $L$-function matches the value measured from its primes, to about $0.01$. This explains
+  the one miss and the unexpected negative values, and shows that the primes carry the low zeros, not
+  only the central one (Section~\ref{sec:zeros}).
+\item \emph{A resolution limit.} Over a range of logarithmic length $\Delta$, a zero at height $\gamma$
+  with $\gamma\Delta\lesssim1$ acts like a central zero. This sets what a count of primes can and cannot
+  decide (Section~\ref{sec:impl}).
+\end{enumerate}
+
+\section{Why the primes carry the central zero}\label{sec:theory}
+
+Let $L/\Q$ be a quaternion field, $\mathrm{Gal}(L/\Q)\cong Q_8$, with two-dimensional character $\chi$ and four
+linear characters. The linear characters are trivial on the centre $\{\pm1\}$, and $\chi(1)=2$,
+$\chi(-1)=-2$. For a conjugacy class $C$ let
+\[
+ \psi(x;C)=\sum_{p^k\le x,\ \Frob_p^k\in C}\log p,\qquad
+ E(x;C)=\frac{\psi(x;C)-\tfrac{|C|}{8}\psi(x)}{\sqrt x},
+\]
+and $D(x)=E(x;\{-1\})-E(x;\{1\})$,
+the sums running over unramified primes. By orthogonality and the explicit formula, the linear
+characters cancel in $D$, and
+\begin{equation}\label{eq:D}
+ D(x)=\frac12\sum_{\rho}\frac{x^{i\gamma}}{\rho}+o(1),
+\end{equation}
+the sum running over the zeros $\rho=\tfrac12+i\gamma$ of $L(s,\chi)$ on the critical line. A zero of order
+$m$ at the centre contributes the constant $m$. This is the residue of~\cite{Galois} read on $Q_8$:
+$R(-1)=+m/4$ and $R(1)=-m/4$, each multiplied by $1/\rho=2$. Every other zero contributes an oscillation
+whose logarithmic mean tends to zero. Hence the logarithmic mean of $D$ tends to $m$ under the
+generalised Riemann hypothesis and the usual linear independence hypothesis~\cite{RS,Ng}. Since $\chi$ is
+symplectic, a root number $-1$ forces a zero at $1/2$ of odd order; with root number $+1$ the order is even,
+and in the absence of a reason to vanish it is zero.
+
+\section{The fields}\label{sec:fields}
+
+For primes $p,q\equiv1\pmod4$ put $K=\Q(\sqrt p,\sqrt q)$ and $\theta=(p+\sqrt p)(q+\sqrt{pq})$. For squarefree
+$r$, the field $L_r=K(\sqrt{r\theta})$ is a quaternion field whenever its Galois group is $Q_8$, which we
+checked for each field with PARI/GP (\texttt{galoisidentify}, SmallGroup(8,4))~\cite{PARI}. Serre's field
+is $(p,q,r)=(5,41,1)$. We took $(p,q)\in\{(5,41),(17,53)\}$ and
+$r\in\{\pm1,\pm2,\pm3,\pm6,\pm7,\pm11\}$, giving 24 fields, half totally real and half totally imaginary. Other
+pairs tried did not give $Q_8$ with this $\theta$ and were discarded before anything else was computed.
+
+The Frobenius class of an unramified prime $\ell$ is read without factorising in $L_r$. If $\ell$ splits
+in $K$, the class is $1$ or $-1$ according as $r\theta$ is a square modulo a prime above $\ell$. This is
+decided by square roots of $p$ and $q$ modulo $\ell$. Otherwise the class is named by the quadratic
+subfield in which $\ell$ splits. For primes below 1000 the class was taken from PARI's prime decomposition
+in $L_r$. Above 1000 the fast rule agreed with PARI on all 2094 primes up to $2\times10^4$ in every field.
+
+\section{Protocol}\label{sec:protocol}
+
+The test was carried out in four steps, each committed to the public repository~\cite{Fork} before the
+next began (times in West Africa Time):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Registration} (commit \texttt{c0773a5}, 18:14). The 24 fields, the counting program, its
+  validation, the statistic and the decision rule were committed. The statistic is the logarithmic mean
+  $\overline D$ of $D(x)$ over $10^4\le x\le10^9$. The rule predicts a central zero if $\overline D>0.5$ and
+  none otherwise. Field 1, Serre's field, whose answer was already known, was declared a control and
+  excluded from the score.
+\item \emph{Counting.} Every prime up to $10^9$ in every field, $5.08\times10^7$ per field, was classified,
+  with prime powers included.
+\item \emph{Predictions} (commit \texttt{a48393e}, 18:29). The values of $\overline D$ and the resulting
+  predictions were committed, with a note, recorded before unblinding, that many values in the second
+  family lay near $-1$ rather than near $0$.
+\item \emph{Unblinding} (commit \texttt{5c74145}, 18:32). Only then were the root numbers and the orders
+  of zero of $L(s,\chi)$ at $1/2$ computed, with PARI's \texttt{lfunartin}, \texttt{lfunrootres} and
+  \texttt{lfunorderzero}.
+\end{enumerate}
+
+\section{Results}\label{sec:results}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{The 24 fields. $\overline D$ is measured from the primes; ``zeros'' is the value of $\overline D$
+predicted from the zeros of $L(s,\chi)$ up to height 40 (Section~\ref{sec:zeros}); $\gamma_1$ is the height
+of the lowest non-central zero.}
+\label{tab:fields}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrcrrcrr@{}}
+\toprule
+field & $(p,q,r)$ & & conductor & $\overline D$ & prediction & $W$ & ord & & zeros & $\gamma_1$\\
+\midrule
+1 (control) & $(5,41,+1)$ & real & 42025 & $+1.037$ & zero & $-1$ & 1 & \checkmark & $+1.022$ & 1.265\\
+2 & $(5,41,-1)$ & imag. & 672400 & $+1.117$ & zero & $-1$ & 1 & \checkmark & $+1.124$ & 0.732\\
+3 & $(5,41,+2)$ & real & 2689600 & $+1.130$ & zero & $-1$ & 1 & \checkmark & $+1.119$ & 0.758\\
+4 & $(5,41,-2)$ & imag. & 2689600 & $+1.153$ & zero & $-1$ & 1 & \checkmark & $+1.161$ & 0.492\\
+5 & $(5,41,+3)$ & real & 6051600 & $+0.830$ & zero & $-1$ & 1 & \checkmark & $+0.820$ & 0.900\\
+6 & $(5,41,-3)$ & imag. & 378225 & $+1.266$ & zero & $-1$ & 1 & \checkmark & $+1.274$ & 0.636\\
+7 & $(5,41,+6)$ & real & 24206400 & $+1.066$ & zero & $-1$ & 1 & \checkmark & $+1.059$ & 0.752\\
+8 & $(5,41,-6)$ & imag. & 24206400 & $+0.610$ & zero & $-1$ & 1 & \checkmark & $+0.622$ & 0.319\\
+9 & $(5,41,+7)$ & real & 32947600 & $+1.199$ & zero & $-1$ & 1 & \checkmark & $+1.191$ & 0.509\\
+10 & $(5,41,-7)$ & imag. & 2059225 & $+0.984$ & zero & $-1$ & 1 & \checkmark & $+0.993$ & 0.603\\
+11 & $(5,41,+11)$ & real & 81360400 & $+1.053$ & zero & $-1$ & 1 & \checkmark & $+1.045$ & 0.601\\
+12 & $(5,41,-11)$ & imag. & 5085025 & $+1.073$ & zero & $-1$ & 1 & \checkmark & $+1.083$ & 0.364\\
+13 & $(17,53,+1)$ & real & 12988816 & $+0.892$ & zero & $+1$ & 0 & $\times$ & $+0.885$ & 0.079\\
+14 & $(17,53,-1)$ & imag. & 811801 & $-1.183$ & none & $+1$ & 0 & \checkmark & $-1.175$ & 0.229\\
+15 & $(17,53,+2)$ & real & 51955264 & $-1.093$ & none & $+1$ & 0 & \checkmark & $-1.101$ & 0.259\\
+16 & $(17,53,-2)$ & imag. & 51955264 & $-1.165$ & none & $+1$ & 0 & \checkmark & $-1.153$ & 0.222\\
+17 & $(17,53,+3)$ & real & 7306209 & $-0.062$ & none & $+1$ & 0 & \checkmark & $-0.072$ & 0.358\\
+18 & $(17,53,-3)$ & imag. & 116899344 & $-0.313$ & none & $+1$ & 0 & \checkmark & $-0.302$ & 0.308\\
+19 & $(17,53,+6)$ & real & 467597376 & $-1.126$ & none & $+1$ & 0 & \checkmark & $-1.133$ & 0.251\\
+20 & $(17,53,-6)$ & imag. & 467597376 & $-1.393$ & none & $+1$ & 0 & \checkmark & $-1.379$ & 0.249\\
+21 & $(17,53,+7)$ & real & 39778249 & $+0.026$ & none & $+1$ & 0 & \checkmark & $+0.016$ & 0.379\\
+22 & $(17,53,-7)$ & imag. & 636451984 & $-0.911$ & none & $+1$ & 0 & \checkmark & $-0.895$ & 0.164\\
+23 & $(17,53,+11)$ & real & 98227921 & $-0.960$ & none & $+1$ & 0 & \checkmark & $-0.965$ & 0.271\\
+24 & $(17,53,-11)$ & imag. & 1571646736 & $+0.274$ & none & $+1$ & 0 & \checkmark & $+0.289$ & 0.108\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 11 test fields of the family $(5,41)$ all have root number $-1$ and a simple zero at $1/2$, and all
+were called correctly. The 12 fields of the family $(17,53)$ all have root number $+1$ and no central
+zero, and 11 were called correctly. The control was called correctly. The score is 22 of 23.
+
+One feature of the design must be stated plainly. Within each family the twist $r$ did not change the
+root number, so the yes-or-no score separates two families as much as 24 fields. It was not used, and
+the predictions were made field by field from the primes. But a reader who suspects that the families
+did the work should look at the next section, whose evidence does not depend on them.
+
+\section{The miss, and what the zeros say}\label{sec:zeros}
+
+Two features of the data were not anticipated by the rule. Field 13 has $\overline D=0.892$ but no
+central zero. Most fields of the second family have $\overline D$ near $-1$, where the asymptotic theory
+says $0$. Both come from the finite range. Over $u=\log x\in[U_1,U_2]$, the logarithmic mean of $x^{i\gamma}$
+is $(e^{i\gamma U_2}-e^{i\gamma U_1})/(i\gamma(U_2-U_1))$, which is close to $1$ when $\gamma(U_2-U_1)$ is small.
+Inserting this into~\eqref{eq:D}, with the zeros of $L(s,\chi)$ up to height 40 computed by PARI
+(between 79 and 146 zeros per field), gives a prediction of $\overline D$ for each field from its zeros
+alone.
+
+The prediction matches the measurement in every field (Table~\ref{tab:fields}, Figure~\ref{fig:blind}):
+the correlation is $0.99995$, the mean absolute difference $0.010$, and the largest $0.016$. Field 13 has a
+zero at height $\gamma_1=0.079$. Over our range, $\gamma_1(U_2-U_1)=0.9$, so this zero pulls $D$ almost as a central
+zero would. The fields with $\overline D\approx-1$ have their lowest zero at $\gamma_1\approx0.22$--$0.26$,
+whose oscillation averages to about $-1$ over the window.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{blind_fig.pdf}
+\caption{(a) For each of the 24 fields, $\overline D$ measured from the primes up to $10^9$ against
+$\overline D$ predicted from the zeros of $L(s,\chi)$; the dashed line is equality. (b) $D(x)$ along the
+range for Serre's field (simple central zero), field 13 (lowest zero at $\gamma=0.079$) and field 14
+(lowest zero at $\gamma=0.229$).}
+\label{fig:blind}
+\end{figure}
+
+\section{Reading through the eyes of \Esu{}}\label{sec:esu}
+
+In the earlier papers of this series the inner eye of \Esu{} was placed at the crossroads where a
+proof chooses its primes~\cite{OneSign,Galois}. Here the direction is reversed. \Esu{} stands at the
+crossroads and reads what has passed through it, and from the traffic of primes he tells which road was
+open. The reading is exact, but it has a range of sight: a zero close enough to the centre looks like
+the centre itself until enough of the road has been watched. Field 13 is that limit, met honestly and
+explained.
+
+\section{Implications}\label{sec:impl}
+
+\paragraph{For central zeros.} The order of vanishing at $1/2$ of a symplectic $L$-function can be read
+from the primes of its field, without computing the $L$-function, in the cases tested. Because the
+statistic is linear in the zeros, the method applies in principle to any field whose conjugacy classes
+separate the characters concerned, and the residues of~\cite{Galois} say which differences of class
+counts to read; we have tested it only in the quaternion fields here.
+
+\paragraph{A resolution limit.} Over a range of logarithmic length $\Delta$, zeros with $\gamma\Delta\lesssim1$
+cannot be told from the centre. To separate a zero at height $\gamma$ from the centre one needs
+$\log X\gg1/\gamma$. For field 13 that means going well beyond $10^9$. This is an uncertainty principle
+for reading zeros from primes, and it says what a decision rule must account for. A threshold on
+$\overline D$ alone is too coarse near the centre. A rule that also uses the shape of $D(x)$ along the range,
+or a longer range, would separate the cases.
+
+\paragraph{For mathematics as an empirical practice.} Pre-registration is standard in experimental
+science and almost unknown in computational number theory. A public repository makes it cheap: the
+commit history is the record. When a prediction can be checked against a quantity computed independently
+afterwards, registering it first is a simple way to make the agreement mean something.
+
+\paragraph{For the series.} The theorems of~\cite{Galois} say where a zero places its excess. This test
+shows that the excess is visible enough in the primes to identify the zero blind, and that the
+residues hold quantitatively, field by field.
+
+\section{Scope and limits}
+
+The fields are quaternion fields from two families, and within each family the root number did not vary
+with the twist, so the yes-or-no score is weaker evidence than its size suggests. The field-by-field
+agreement with the zeros is the stronger evidence. Primes were counted to $10^9$. The convergence of the
+logarithmic means to their long-run values is proved only under the generalised Riemann hypothesis and a
+linear independence hypothesis, and the orders of zero are numerical determinations. The predictions from
+the zeros use zeros up to height 40, and the effect of higher zeros on a logarithmic mean is small
+because it decays like $1/\gamma^2$. The decision rule was registered before the data were seen and
+proved too coarse for a zero very close to the centre; the account of that miss was made after
+unblinding, and is presented as such.
+
+\section{Conclusion}
+
+A pre-registered, blind test in 24 quaternion fields asked whether the primes of a field reveal a zero of
+its $L$-function at the central point. They called 22 of 23 test fields correctly. The one miss, and the
+values of the statistic that the rule did not anticipate, are explained exactly by the low zeros of
+each $L$-function: predicted from those zeros, the statistic matches the primes in every field to about
+$0.01$. The primes carry the zeros quantitatively, the residues of the previous paper hold field by
+field, and the only limit is the length of the road watched.
+
+\section*{Acknowledgements}
+The computations, the figures and the drafting were carried out with the assistance of Claude
+(Anthropic), used as a computational and writing tool. All computations of $L$-functions used
+PARI/GP~\cite{PARI}.
+
+\section*{Acknowledgement of provenance}
+
+The ordering and constraint geometry underlying this framework were derived from the
+structure of \Ifa{} within Yor\`ub\'a cosmology, which supplied the non-commutative
+layer ordering and made the present questions visible. The results are offered as
+Elixir Knowledge: they stand on their own mathematical merit, independent of that
+tradition, while the tradition is acknowledged as their source. An open shell is
+extended to other African traditions to instantiate the same structural layer within
+their own systems of knowledge, provided the cultural values of the Yor\`ub\'a nation
+are not thereby affected.
+
+\section*{Data and code}
+Everything is in the public repository~\cite{Fork}, branch \lean{odu-selection}, folder \lean{blind/}:
+the field list \lean{fields.json}, the counting program \lean{race8.c} and its validation
+\lean{tables.py}, the protocol \lean{PROTOCOL.md} (commit \lean{c0773a5}), the predictions
+\lean{PREDICTIONS.md} and \lean{predictions.json} (commit \lean{a48393e}), and the unblinding and the
+analysis from the zeros, \lean{unblind.py}, \lean{explain.py} and \lean{RESULTS.md} (commit
+\lean{5c74145}). The commit history records the order of the steps.
+
+\begin{thebibliography}{99}
+\bibitem{Galois} T.~H.~Sikiru, \emph{The \Odu{} in Every Galois Group: The Balance Behind the Choice of
+Primes in the Extended Riemann Hypothesis}, Zenodo, 2026, doi:10.5281/zenodo.25395280.
+\bibitem{OneSign} T.~H.~Sikiru, \emph{One Sign, Two Proofs: The \Odu{} Where the Alp\"oge--Claude and
+OpenAI Proofs Choose Their Primes}, Zenodo, 2026, doi:10.5281/zenodo.25345111.
+\bibitem{RS} M.~Rubinstein and P.~Sarnak, Chebyshev's bias, \emph{Experiment.\ Math.} 3 (1994) 173--197.
+\bibitem{Ng} N.~Ng, \emph{Limiting distributions and zeros of Artin $L$-functions}, PhD thesis, University
+of British Columbia, 2000.
+\bibitem{Bailleul} A.~Bailleul, Chebyshev's bias in dihedral and generalized quaternion Galois groups,
+\emph{Algebra \& Number Theory} 15 (2021) 999--1041, doi:10.2140/ant.2021.15.999.
+\bibitem{FJ} D.~Fiorilli and F.~Jouve, Unconditional Chebyshev biases in number fields, \emph{J.\ Inst.\
+Math.\ Jussieu} 23 (2024) 1169--1258, doi:10.1017/S1474748023000154.
+\bibitem{PARI} The PARI Group, \emph{PARI/GP version 2.19.1}, Univ.\ Bordeaux, 2026,
+\url{https://pari.math.u-bordeaux.fr/}.
+\bibitem{Fork} T.~H.~Sikiru, \emph{GRH in Lean 4: the selection modulus separated, and an \Odu{} as
+selector}, branch \texttt{odu-selection}, \url{https://github.com/tajsikiru/grh-lean/tree/odu-selection}, 2026.
+\end{thebibliography}
+
+\end{document}
