@@ -3,6 +3,7 @@ import New.Selection816
 import New.OduRotation
 import New.OduExcess
 import New.OduGeneral
+import New.OduArtin
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -47,3 +48,12 @@ import New.OduGeneral
 #print axioms OduGeneral.general_excess
 #print axioms OduGeneral.general_odu_excess
 #print axioms OduGeneral.general_symOdu_outside
+
+-- the two identities, proved from OpenAI's residue formula
+#print axioms OduArtin.fourier_inversion
+#print axioms OduArtin.frobenius
+#print axioms OduArtin.sum_ind_mul_residueDensity
+#print axioms OduArtin.sum_residueDensity
+#print axioms OduArtin.artin_excess
+#print axioms OduArtin.rep_odu_excess
+#print axioms OduArtin.rep_symOdu_outside
