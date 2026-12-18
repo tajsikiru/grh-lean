@@ -191,7 +191,7 @@ lemma two_mul_coeff_of_even {A : Finset H} (hA : IsOdu ε A) (hε : ε * ε = 1)
     (ψ : H →* ℂ) (hψ : ψ ε = 1) : 2 * coeff A ψ = ∑ h, ψ h⁻¹ := by
   have hεinv : ε⁻¹ = ε := inv_eq_of_mul_eq_one_right hε
   have this : ∀ a ∈ A, ψ (ε * a)⁻¹ = ψ a⁻¹ := fun a _ ↦ by
-    rw [mul_inv_rev, map_mul, hεinv, hψ, one_mul]
+    rw [mul_inv_rev, map_mul, hεinv, hψ, mul_one]
   rw [← sum_add_sum_compl A (fun h ↦ ψ h⁻¹), compl_eq_image hA hε,
     sum_image (by intro a _ b _ e; exact mul_left_cancel e), coeff, two_mul]
   congr 1
