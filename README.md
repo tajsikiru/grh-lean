@@ -2,7 +2,33 @@
 
 This branch is the work of **Tajudeen Humble Sikiru** (Ahmadu Bello University, Zaria; UEIR
 Quantum Lab, Abuja). It builds on the compact edition of the proof by Luke Sernau and colleagues,
-described in the original README below, and changes it in three ways:
+described in the original README below.
+
+## Papers
+
+**The Odù–Riemann series** (Zenodo, all by T. H. Sikiru, 2026):
+
+1. *The Prime-Weighted Odù Hypercube and the Zeros of the Riemann Zeta Function* (19 November 2026). https://doi.org/10.5281/zenodo.24376990
+2. *The Odù Mirror and the Prime Numbers: Where Losslessness Must Come From* (22 November 2026). https://doi.org/10.5281/zenodo.24464482
+3. *The Odù and the Riemann Hypothesis: A Map and a Test Bed* (7 December 2026). https://doi.org/10.5281/zenodo.24948085
+4. *Where the Primes Are Chosen: The Alpöge–Claude Proof of the Riemann Hypothesis Read Through Its Selector* (7 December 2026; version 2, 9 December 2026). https://doi.org/10.5281/zenodo.24957384
+5. *One Sign, Two Proofs: The Odù Where the Alpöge–Claude and OpenAI Proofs Choose Their Primes* (17 December 2026). https://doi.org/10.5281/zenodo.25345111
+6. *The Odù in Every Galois Group: The Balance Behind the Choice of Primes in the Extended Riemann Hypothesis* (18 December 2026). https://doi.org/10.5281/zenodo.25395280
+7. *Reading Central Zeros from the Primes: A Pre-Registered Blind Test in Twenty-Four Quaternion Fields* (in preparation; record in [`grh-compact/blind/`](grh-compact/blind/)).
+
+**Other work by the author** (Zenodo):
+
+- *One Order, Two Worlds: Testing the Ifá Pipeline as a World Model* (26 November 2026). https://doi.org/10.5281/zenodo.24569681
+- *Subcube Conductance as a Divider Fraction* (November 2026). https://doi.org/10.5281/zenodo.24340821
+- *Morphogenetic Stability and Triad Basin Structure in Binary Conflict Spaces*. https://doi.org/10.5281/zenodo.19139695
+- *Classical Shadows of Quantum Stabilizer Codes*. https://doi.org/10.5281/zenodo.19163837
+
+A summary of the whole Odù–Riemann research, with every result, its Lean name and its scope, is in
+[`Odu_RH_Knowledge_File.md`](Odu_RH_Knowledge_File.md).
+
+## What this branch changes
+
+The branch changes the proof in three ways:
 
 1. **The selection modulus is separated from the field level.** The parameters carry three
    moduli, `N₀` (field level), `Q` (where thick places are −1) and `R` (selection), and the
