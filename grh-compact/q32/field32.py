@@ -1,0 +1,11 @@
+import cypari2, time
+pari = cypari2.Pari(); pari.allocatemem(8*10**9); pari.set_real_precision(38)
+pari('read("search2.gp")'); g = lambda s: pari(s)
+g("K = bnfinit(y^2 - 6, 1); res = solvechars(K, 6, 1488, [0,0], 16); bnr = res[1]; ch = res[2][1]")
+t = time.time()
+g("Hsub = charker(bnr.cyc, ch); F32 = bnrclassfield(bnr, Hsub, 2)")
+print("absolute degree:", g("poldegree(F32)"), f"({time.time()-t:.0f}s)", flush=True)
+g("F32 = polredbest(F32)"); print("polredbest done", f"({time.time()-t:.0f}s)", flush=True)
+g("Nf = nfinit([F32, 10^5]); Ga = galoisinit(Nf)")
+print("Galois group id:", g("galoisidentify(Ga)"), "  (SmallGroup(32,20) is the generalised quaternion group Q32)", f"({time.time()-t:.0f}s)")
+print("ramified primes:", g("factor(polredbest(F32))") if False else g("nfcertify(Nf)") if False else "", g("idealfactor(K, bnrconductor(bnr, ch)[1])"))
