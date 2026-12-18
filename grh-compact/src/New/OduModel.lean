@@ -21,15 +21,25 @@ abbrev C2 := Multiplicative (ZMod 2)
 /-- The generator ε. -/
 def eps : C2 := Multiplicative.ofAdd 1
 
-lemma univ_C2 : (univ : Finset C2) = {1, eps} := by decide
+lemma eps_ne_one : eps ≠ 1 := by
+  intro h
+  have h2 := congrArg Multiplicative.toAdd h
+  simp [eps] at h2
 
-lemma eps_ne_one : eps ≠ 1 := by decide
-
-lemma eps_mul_eps : eps * eps = 1 := by decide
+lemma eps_mul_eps : eps * eps = 1 := by
+  rw [eps, ← ofAdd_add, show (1 + 1 : ZMod 2) = 0 from rfl, ofAdd_zero]
 
 lemma C2_cases (x : C2) : x = 1 ∨ x = eps := by
-  have : x ∈ ({1, eps} : Finset C2) := univ_C2 ▸ mem_univ x
-  simpa using this
+  obtain ⟨a, rfl⟩ : ∃ a : ZMod 2, x = Multiplicative.ofAdd a := ⟨x.toAdd, rfl⟩
+  have ha : a = 0 ∨ a = 1 := by fin_cases a <;> simp
+  rcases ha with rfl | rfl
+  · left; rfl
+  · right; rfl
+
+lemma univ_C2 : (univ : Finset C2) = {1, eps} := by
+  ext x
+  simp only [mem_univ, mem_insert, mem_singleton, true_iff]
+  exact C2_cases x
 
 lemma sum_C2 (f : C2 → ℂ) : ∑ x, f x = f 1 + f eps := by
   rw [univ_C2, sum_pair (Ne.symm eps_ne_one)]
@@ -40,11 +50,14 @@ lemma card_C2 : Fintype.card C2 = 2 ^ 1 := rfl
 noncomputable def sgn (x : C2) : ℂ := if x = 1 then 1 else -1
 
 /-- The sign character as a homomorphism (the odd character of H). -/
-noncomputable def sgnHom : C2 →* ℂ :=
-  MonoidHom.mk' sgn (by
-    intro a b
+noncomputable def sgnHom : C2 →* ℂ where
+  toFun := sgn
+  map_one' := by simp [sgn]
+  map_mul' a b := by
     rcases C2_cases a with rfl | rfl <;> rcases C2_cases b with rfl | rfl <;>
-      simp [sgn, eps_mul_eps, eps_ne_one])
+      simp [sgn, eps_mul_eps, eps_ne_one]
+
+lemma sgnHom_apply (x : C2) : sgnHom x = sgn x := rfl
 
 /-- For an abelian group mapped to itself by the identity, induction does nothing. -/
 lemma indChar_id (ψ : C2 →* ℂ) (x : C2) : indChar (MonoidHom.id C2) ψ x = ψ x := by
@@ -79,14 +92,17 @@ theorem hypotheses_hold :
       (∀ ψ : C2 →* ℂ, ∑ _i : Unit,
         innerG sgn (indChar (MonoidHom.id C2) ψ) * ((1 : ℕ) : ℂ) = (nH ψ : ℂ)) ∧
       (∃ ψ : C2 →* ℂ, nH ψ ≠ 0 ∧ ψ eps = -1) := by
-  refine ⟨fun a b h ↦ h, card_C2, eps_mul_eps, eps_ne_one, by decide, mem_singleton_self _,
+  refine ⟨fun a b h ↦ h, card_C2, eps_mul_eps, eps_ne_one, ?_, mem_singleton_self _,
     ?_, ?_, ?_, ?_⟩
+  · intro h
+    rcases C2_cases h with rfl | rfl <;> simp [eps_mul_eps, eps_ne_one]
   · intro _ g y
     rw [mul_comm y g, mul_assoc, mul_inv_cancel, mul_one]
   · simp [inner_sgn_one]
   · intro ψ; simp [inner_sgn]
-  · refine ⟨sgnHom, ?_, ?_⟩ <;>
-      simp [nH, sgnHom, sgn, eps_ne_one]
+  · have h : sgnHom eps = -1 := by rw [sgnHom_apply]; simp [sgn, eps_ne_one]
+    refine ⟨sgnHom, ?_, h⟩
+    simp [nH, h]
 
 /-- The theorem applied to the model: its conclusion is reached, so it is not vacuous. -/
 theorem model_excess :
