@@ -62,19 +62,19 @@ lemma sum_char_apply (h : H) :
   have e2 : ∀ φ : AddChar (Additive H) ℂ, (dualEquiv φ) h = φ (Additive.ofMul h) := fun _ ↦ rfl
   simp only [e2, e]
   by_cases hh : h = 1
-  · subst hh; simp; rfl
+  · subst hh; simp
   · simp [hh]
 
 /-- Fourier inversion: ∑_ψ ŵ(ψ) ψ(h) = |H| w(h). -/
 lemma fourier_inversion (f : H → ℂ) (h : H) :
-    ∑ ψ : H →* ℂ, fourier f ψ * ψ h = (Fintype.card H : ℂ) * f h := by
+    ∑ ψ : H →* ℂ, OduGeneral.fourier f ψ * ψ h = (Fintype.card H : ℂ) * f h := by
   have key : ∀ h' : H, ∑ ψ : H →* ℂ, f h' * ψ h'⁻¹ * ψ h =
       f h' * (if h'⁻¹ * h = 1 then (Fintype.card H : ℂ) else 0) := by
     intro h'
     rw [← sum_char_apply, mul_sum]
     refine sum_congr rfl fun ψ _ ↦ ?_
     rw [map_mul]; ring
-  simp only [fourier, sum_mul]
+  simp only [OduGeneral.fourier, sum_mul]
   rw [sum_comm, sum_congr rfl fun h' _ ↦ key h']
   simp only [inv_mul_eq_one, mul_ite, mul_zero]
   rw [sum_ite_eq']
@@ -83,26 +83,26 @@ lemma fourier_inversion (f : H → ℂ) (h : H) :
 /-- ∑_h w(h) conj(F(h)) = (1/|H|) ∑_ψ conj(F̂(ψ)) ŵ(ψ). -/
 lemma conj_fourier_expand (F w : H → ℂ) :
     ∑ h, w h * (starRingEnd ℂ) (F h) =
-      ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, (starRingEnd ℂ) (fourier F ψ) * fourier w ψ := by
+      ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, (starRingEnd ℂ) (OduGeneral.fourier F ψ) * OduGeneral.fourier w ψ := by
   have hH : (Fintype.card H : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   have hinv : ∀ h, (starRingEnd ℂ) (F h) = ((Fintype.card H : ℂ))⁻¹ *
-      ∑ ψ : H →* ℂ, (starRingEnd ℂ) (fourier F ψ) * (starRingEnd ℂ) (ψ h) := by
+      ∑ ψ : H →* ℂ, (starRingEnd ℂ) (OduGeneral.fourier F ψ) * (starRingEnd ℂ) (ψ h) := by
     intro h
-    have e : F h = ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, fourier F ψ * ψ h := by
+    have e : F h = ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, OduGeneral.fourier F ψ * ψ h := by
       rw [fourier_inversion]; field_simp
     rw [e]
     simp only [map_mul, map_inv₀, map_natCast, map_sum]
   calc ∑ h, w h * (starRingEnd ℂ) (F h)
       = ∑ h, ∑ ψ : H →* ℂ, ((Fintype.card H : ℂ))⁻¹ *
-          ((starRingEnd ℂ) (fourier F ψ) * (w h * ψ h⁻¹)) := by
+          ((starRingEnd ℂ) (OduGeneral.fourier F ψ) * (w h * ψ h⁻¹)) := by
         refine sum_congr rfl fun h _ ↦ ?_
         rw [hinv, mul_sum, mul_sum]
         refine sum_congr rfl fun ψ _ ↦ ?_
         rw [char_inv]; ring
-    _ = ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, (starRingEnd ℂ) (fourier F ψ) * fourier w ψ := by
+    _ = ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, (starRingEnd ℂ) (OduGeneral.fourier F ψ) * OduGeneral.fourier w ψ := by
         rw [sum_comm, mul_sum]
         refine sum_congr rfl fun ψ _ ↦ ?_
-        rw [fourier, mul_sum, mul_sum]
+        rw [OduGeneral.fourier, mul_sum, mul_sum]
 
 /-- The real part of an H-level residue. -/
 lemma re_residue_form (F : (H →* ℂ) → ℂ) (n : (H →* ℂ) → ℕ) :
@@ -148,7 +148,7 @@ lemma sum_ind_class (u : H → ℂ) (f : G → ℂ) (hf : ∀ g y : G, f (y * g 
       · intro e; rw [e]; group
     simp only [hx]
     rw [sum_ite_eq']
-    simp only [mem_univ, if_true]
+    simp only [mem_univ, ite_true]
     rw [hf]; ring
   calc ∑ x : G, (∑ y : G, ∑ h : H, if ι h = y⁻¹ * x * y then u h else 0) * f x
       = ∑ x : G, ∑ y : G, ∑ h : H, (if ι h = y⁻¹ * x * y then u h * f x else 0) := by
@@ -169,7 +169,7 @@ lemma sum_ind_class (u : H → ℂ) (f : G → ℂ) (hf : ∀ g y : G, f (y * g 
 
 /-- Frobenius reciprocity for characters: ⟨f, Ind ψ⟩_G = (1/|H|) ∑_h f(ι h) ψ(h⁻¹). -/
 theorem frobenius (f : G → ℂ) (hf : ∀ g y : G, f (y * g * y⁻¹) = f g) (ψ : H →* ℂ) :
-    innerG f (indChar ι ψ) = ((Fintype.card H : ℂ))⁻¹ * fourier (fun h ↦ f (ι h)) ψ := by
+    innerG f (indChar ι ψ) = ((Fintype.card H : ℂ))⁻¹ * OduGeneral.fourier (fun h ↦ f (ι h)) ψ := by
   have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   have e : ∑ x, f x * (starRingEnd ℂ) (indChar ι ψ x) = ((Fintype.card H : ℂ))⁻¹ *
       ∑ x : G, (∑ y : G, ∑ h : H,
@@ -179,7 +179,7 @@ theorem frobenius (f : G → ℂ) (hf : ∀ g y : G, f (y * g * y⁻¹) = f g) (
     simp only [indChar, map_mul, map_inv₀, map_natCast, map_sum, apply_ite (starRingEnd ℂ),
       map_zero]
     ring
-  rw [innerG, e, sum_ind_class ι _ f hf, fourier]
+  rw [innerG, e, sum_ind_class ι _ f hf, OduGeneral.fourier]
   have : ∀ h : H, f (ι h) * (starRingEnd ℂ) (ψ h) = f (ι h) * ψ h⁻¹ := fun h ↦ by rw [char_inv]
   rw [sum_congr rfl fun h _ ↦ this h]
   field_simp
@@ -195,8 +195,14 @@ lemma sum_ind_mul_class (w : H → ℝ) (f : G → ℂ) (hf : ∀ g y : G, f (y 
     intro x
     simp only [ind, ofReal_mul, ofReal_inv, ofReal_natCast, ofReal_sum, apply_ite ofReal,
       ofReal_zero]
-  simp only [e, mul_assoc]
-  rw [← mul_sum, sum_ind_class ι _ f hf]
+  simp only [e]
+  rw [show (∑ x, (((Fintype.card H : ℂ))⁻¹ *
+        ∑ y : G, ∑ h : H, if ι h = y⁻¹ * x * y then (w h : ℂ) else 0) * f x) =
+      ((Fintype.card H : ℂ))⁻¹ * ∑ x, (∑ y : G, ∑ h : H,
+        if ι h = y⁻¹ * x * y then (w h : ℂ) else 0) * f x by
+    rw [mul_sum]; exact sum_congr rfl fun x _ ↦ mul_assoc _ _ _]
+  rw [sum_ind_class ι _ f hf]
+  ring
 
 /-- Identity (II), proved: the residue of an induced weight is the H-level residue. -/
 theorem sum_ind_mul_residueDensity (χ : I → G → ℂ)
@@ -205,12 +211,12 @@ theorem sum_ind_mul_residueDensity (χ : I → G → ℂ)
     (w : H → ℝ) :
     ∑ x, ind ι w x * residueDensity χ n x =
       (-((Fintype.card H : ℂ))⁻¹ *
-        ∑ ψ : H →* ℂ, fourier (fun h ↦ (w h : ℂ)) ψ * (nH ψ : ℂ)).re := by
+        ∑ ψ : H →* ℂ, OduGeneral.fourier (fun h ↦ (w h : ℂ)) ψ * (nH ψ : ℂ)).re := by
   have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   have hH : (Fintype.card H : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   have step : ∀ i, ∑ x, ((ind ι w x : ℝ) : ℂ) * (starRingEnd ℂ) (χ i x) =
       (Fintype.card G : ℂ) * ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ,
-        (starRingEnd ℂ) (innerG (χ i) (indChar ι ψ)) * fourier (fun h ↦ (w h : ℂ)) ψ := by
+        (starRingEnd ℂ) (innerG (χ i) (indChar ι ψ)) * OduGeneral.fourier (fun h ↦ (w h : ℂ)) ψ := by
     intro i
     rw [sum_ind_mul_class ι w (fun x ↦ (starRingEnd ℂ) (χ i x)) (fun g y ↦ by simp only [hχ])]
     have e4 := conj_fourier_expand (fun h ↦ χ i (ι h)) (fun h ↦ (w h : ℂ))
@@ -235,9 +241,9 @@ theorem sum_ind_mul_residueDensity (χ : I → G → ℂ)
     _ = (-((Fintype.card G : ℂ))⁻¹ * ∑ i, (n i : ℂ) *
           ((Fintype.card G : ℂ) * ((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ,
             (starRingEnd ℂ) (innerG (χ i) (indChar ι ψ)) *
-              fourier (fun h ↦ (w h : ℂ)) ψ)).re := by
+              OduGeneral.fourier (fun h ↦ (w h : ℂ)) ψ)).re := by
         simp only [step]
-    _ = (-((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, fourier (fun h ↦ (w h : ℂ)) ψ *
+    _ = (-((Fintype.card H : ℂ))⁻¹ * ∑ ψ : H →* ℂ, OduGeneral.fourier (fun h ↦ (w h : ℂ)) ψ *
           (starRingEnd ℂ) (∑ i, innerG (χ i) (indChar ι ψ) * (n i : ℂ))).re := by
         congr 1
         simp only [map_sum, map_mul, map_natCast, mul_sum]
@@ -245,7 +251,7 @@ theorem sum_ind_mul_residueDensity (χ : I → G → ℂ)
         refine sum_congr rfl fun ψ _ ↦ sum_congr rfl fun i _ ↦ ?_
         field_simp
     _ = (-((Fintype.card H : ℂ))⁻¹ *
-          ∑ ψ : H →* ℂ, fourier (fun h ↦ (w h : ℂ)) ψ * (nH ψ : ℂ)).re := by
+          ∑ ψ : H →* ℂ, OduGeneral.fourier (fun h ↦ (w h : ℂ)) ψ * (nH ψ : ℂ)).re := by
         simp only [hArtin, map_natCast]
 
 /-- Identity (I), proved: the residues of all classes sum to zero, given that the trivial
@@ -258,7 +264,10 @@ theorem sum_residueDensity (χ : I → G → ℂ) (n : I → ℕ)
     rw [← mul_sum, sum_comm]
     simp only [innerG, Pi.one_apply, map_one, mul_one, map_sum, map_mul, map_inv₀, map_natCast,
       neg_mul, mul_sum, sum_mul]
-    refine congrArg Neg.neg (sum_congr rfl fun i _ ↦ sum_congr rfl fun x _ ↦ ?_)
+    rw [← sum_neg_distrib]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [← sum_neg_distrib]
+    refine sum_congr rfl fun x _ ↦ ?_
     ring
   have e2 : ∑ x, residueDensity χ n x =
       (∑ x, (-((Fintype.card G : ℂ))⁻¹ * ∑ i, (starRingEnd ℂ) (χ i x) * (n i : ℂ))).re := by
