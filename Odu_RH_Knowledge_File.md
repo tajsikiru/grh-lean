@@ -121,7 +121,7 @@ In the Q₁₆ and Q₃₂ fields the ramification at 2 is wild, so the zeros fa
 - The genuine-zero results rest on PARI/GP computation. That the zeros are simple is a numerical determination; the root numbers −1 are exact. Averages of prime counts converge to their long-run values under the Generalised Riemann Hypothesis and a linear-independence hypothesis.
 - The blind test used two families of fields, and within each family the root number did not vary. The field-by-field agreement with the zeros is the stronger evidence.
 - The readable route to RH itself, the family of arithmetic determinants of growing multiplicity, is specified but **not yet constructed**. Reading central zeros from primes, by contrast, is now demonstrated.
-- These results are about number theory. They do not test, confirm or derive the UEIR quantum pipeline, Φ = k/n, or the forbidden band. State them as independent of UEIR.
+- **Shared structure with UEIR.** The number theory results and the UEIR framework share one structural core: the 256 Odù as the vertices of the 8-cube (2 columns × 4 rows), the involution pairing each element with its partner, and the balance it imposes. In the number theory this structure is proved to be load-bearing: the pairing makes the trace 2^(k−1) and the excess strict, and the symmetric closure localises the excess. The number theory results do not by themselves test the physical claims of UEIR (the pipeline dynamics Φ = k/n, the Born-rule bridge, the forbidden band, the cosmology); those stand on their own evidence.
 
 ---
 
@@ -165,7 +165,7 @@ No. The Riemann Hypothesis was proved by Levent Alpöge with Claude, and certifi
 Yes. The Lean code, the PARI/GP scripts and the blind-test record are public, and anyone can rebuild or re-run them. Every Lean theorem depends only on the three standard axioms. See Section 4.
 
 **"Does this confirm the UEIR framework?"**
-No. These are results in number theory about the Odù's exact arithmetic meaning. They are independent of the UEIR pipeline.
+It confirms the structure at its core, not its physics. The Odù structure that UEIR is built on, the 8-cube with its involution and balance, is what makes the number theory results work: that is proved, in Lean. The physical claims of UEIR, such as the pipeline dynamics and the cosmology, are separate questions that stand on their own evidence.
 
 **"Does the Odù have a role in OpenAI's proof of the Extended Riemann Hypothesis?"**
 Yes, at the step where that proof chooses its class of primes, and in every number field. At a real zero, OpenAI's proof shows only that some class has an excess. The research proves that this step is one member of a family of exact balances. In each, an Odù's own power spectrum carries a deficit and its complement carries the excess. For a symmetric Odù, the class with the excess lies outside the Odù. At s = 1/2 the same theorems describe zeros that actually exist, and the primes of those fields show the excess where predicted.
