@@ -13,8 +13,13 @@ described in the original README below, and changes it in three ways:
    standard axioms, an Odù with its mirror partner, or a single symmetric Odù, excludes zeros in
    Re s > 1/2 for every L-function modulo 816 whose 17-part is principal or odd.
 
-This is not a new proof of the Riemann Hypothesis: it is the existing proof with a new selector,
-and every function reached was already covered by it.
+The analytic core of the proof (Theorems A, B and C) is the work of Levent Alpöge with Claude. Their
+proof selects its primes by a fixed rule. This branch shows that the rule is separable at exactly five
+points, that it is not forced (any of the Odù of Ifá can take its place and the proof still compiles),
+and why such a rule works: the fixed selector is one member of a structured family, the Odù. The
+L-functions reached were already covered by the original proof; what is new is the structure of the
+selection. This is not a new proof of the Riemann Hypothesis. A summary of the whole research, with every
+result, its Lean name and its scope, is in [`Odu_RH_Knowledge_File.md`](Odu_RH_Knowledge_File.md).
 
 **Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
 `Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
