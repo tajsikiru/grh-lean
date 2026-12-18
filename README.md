@@ -18,7 +18,7 @@ and every function reached was already covered by it.
 
 **Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
 `Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
-`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`, `OduExcess.lean`, `OduGeneral.lean`.
+`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`, `OduExcess.lean`, `OduGeneral.lean`, `OduArtin.lean`.
 **Files changed:** `Data/Different.lean`, `Data/AdmissibleData.lean`, `Data/DataExist.lean`,
 `Data/Magnitudes.lean`, `Columns/JetExponentBound.lean`, `Curve/DepthPairs.lean`,
 `Selmer/ThickSpacing.lean`, `Endgame/ShortAndEnough.lean`, `Main.lean`,
@@ -58,7 +58,16 @@ of order 2^k, every Odù A ∋ 1 has c_A(ψ) ≠ 0 on each odd character, by a t
 (`coeff_ne_zero_of_counts`, `injective_of_odd_cyclic`), so the excess is strict
 (`general_odu_excess`); for a symmetric Odù the excess lies in a conjugacy class not contained in it
 (`general_symOdu_outside`). The two analytic identities (residues sum to zero; Frobenius reciprocity
-with the Artin formalism) are hypotheses. Paper: *The Odù in Every Galois Group* (Sikiru, 2026).
+with the Artin formalism) are hypotheses there. Paper: *The Odù in Every Galois Group* (Sikiru, 2026).
+
+**The two identities, proved** (`OduArtin.lean`, added 18 December 2026). The residue density is
+defined by OpenAI's formula (3.6) from the characters of representations V_i of G (`FDRep ℂ G`), and
+both identities are proved: Fourier inversion on H from Mathlib's character orthogonality
+(`fourier_inversion`), Frobenius reciprocity for characters (`frobenius`), the induction identity
+(`sum_ind_mul_residueDensity`) and the vanishing sum of residues (`sum_residueDensity`). The only
+hypotheses left are two statements about orders of L-functions, which Mathlib cannot yet express:
+∑_i ⟨χ_i, 1⟩ n_i = ord ζ(ρ) = 0, and ∑_i ⟨χ_i, Ind ψ⟩ n_i = n_ψ ∈ ℕ (a Hecke L-function). The final
+statements are `rep_odu_excess` and `rep_symOdu_outside`.
 
 Run `scripts/PrintAxioms.lean` to see that each depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
