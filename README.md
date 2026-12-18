@@ -18,7 +18,7 @@ and every function reached was already covered by it.
 
 **Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
 `Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
-`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`, `OduExcess.lean`, `OduGeneral.lean`, `OduArtin.lean`.
+`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`, `OduExcess.lean`, `OduGeneral.lean`, `OduArtin.lean`, `OduModel.lean`.
 **Files changed:** `Data/Different.lean`, `Data/AdmissibleData.lean`, `Data/DataExist.lean`,
 `Data/Magnitudes.lean`, `Columns/JetExponentBound.lean`, `Curve/DepthPairs.lean`,
 `Selmer/ThickSpacing.lean`, `Endgame/ShortAndEnough.lean`, `Main.lean`,
@@ -68,6 +68,11 @@ both identities are proved: Fourier inversion on H from Mathlib's character orth
 hypotheses left are two statements about orders of L-functions, which Mathlib cannot yet express:
 ∑_i ⟨χ_i, 1⟩ n_i = ord ζ(ρ) = 0, and ∑_i ⟨χ_i, Ind ψ⟩ n_i = n_ψ ∈ ℕ (a Hecke L-function). The final
 statements are `rep_odu_excess` and `rep_symOdu_outside`.
+
+**The hypotheses are consistent** (`OduModel.lean`). A concrete model (G = H cyclic of order 2, the sign
+character carrying one zero) satisfies every hypothesis of `OduArtin.artin_odu_excess` at once, with both
+L-function statements verified by computation, and the theorem is applied to it
+(`OduModel.hypotheses_hold`, `OduModel.model_excess`), so none of the statements is vacuous.
 
 Run `scripts/PrintAxioms.lean` to see that each depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
