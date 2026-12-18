@@ -18,7 +18,7 @@ and every function reached was already covered by it.
 
 **Files added** (in `grh-compact/src/New/`): `Data/Balance.lean`, `Endgame/PrimeErrorSet.lean`,
 `Selection816.lean`, `OduCriterion.lean`, `Odu816.lean`, `OduCertFree.lean`,
-`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`, `OduExcess.lean`.
+`OduSymExample.lean`, `OduGaloisTrace.lean`, `OduRotation.lean`, `OduExcess.lean`, `OduGeneral.lean`.
 **Files changed:** `Data/Different.lean`, `Data/AdmissibleData.lean`, `Data/DataExist.lean`,
 `Data/Magnitudes.lean`, `Columns/JetExponentBound.lean`, `Curve/DepthPairs.lean`,
 `Selmer/ThickSpacing.lean`, `Endgame/ShortAndEnough.lean`, `Main.lean`,
@@ -49,6 +49,16 @@ carry a net deficit, and the excess class can be found outside them
 (`OduExcess.exists_class_outside`, `Odu816.symOdu_excess_outside`). These results are the subject of T. H. Sikiru, *One Sign, Two Proofs: The Odù Where the Alpöge–Claude and OpenAI Proofs Choose Their Primes*, Zenodo, 2026, https://doi.org/10.5281/zenodo.25345111. The orders of the L-functions
 enter as an arbitrary function, so this is a statement about the structure of the argument, not
 about any particular zero.
+
+**The Odù in every Galois group** (`OduGeneral.lean`, added 18 December 2026). The balance above,
+for an arbitrary finite group G and an abelian subgroup H embedded by an injective ι : H →* G: the
+weight induced from the difference set of A ⊆ H carries −μ_A, its complement carries +μ_A, and some
+x ≠ 1 of positive complement weight has positive residue (`OduGeneral.general_excess`). For H cyclic
+of order 2^k, every Odù A ∋ 1 has c_A(ψ) ≠ 0 on each odd character, by a trace of 2^(k−1)
+(`coeff_ne_zero_of_counts`, `injective_of_odd_cyclic`), so the excess is strict
+(`general_odu_excess`); for a symmetric Odù the excess lies in a conjugacy class not contained in it
+(`general_symOdu_outside`). The two analytic identities (residues sum to zero; Frobenius reciprocity
+with the Artin formalism) are hypotheses. Paper: *The Odù in Every Galois Group* (Sikiru, 2026).
 
 Run `scripts/PrintAxioms.lean` to see that each depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
