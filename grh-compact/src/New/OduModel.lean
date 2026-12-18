@@ -30,7 +30,9 @@ lemma eps_mul_eps : eps * eps = 1 := by
   rw [eps, ← ofAdd_add, show (1 + 1 : ZMod 2) = 0 from rfl, ofAdd_zero]
 
 lemma C2_cases (x : C2) : x = 1 ∨ x = eps := by
-  obtain ⟨a, rfl⟩ : ∃ a : ZMod 2, x = Multiplicative.ofAdd a := ⟨x.toAdd, rfl⟩
+  have hx : x = Multiplicative.ofAdd (Multiplicative.toAdd x) := rfl
+  generalize Multiplicative.toAdd x = a at hx
+  subst hx
   have ha : a = 0 ∨ a = 1 := by fin_cases a <;> simp
   rcases ha with rfl | rfl
   · left; rfl
@@ -63,7 +65,7 @@ lemma sgnHom_apply (x : C2) : sgnHom x = sgn x := rfl
 lemma indChar_id (ψ : C2 →* ℂ) (x : C2) : indChar (MonoidHom.id C2) ψ x = ψ x := by
   have hconj : ∀ y : C2, y⁻¹ * x * y = x := fun y ↦ by
     rw [mul_comm y⁻¹ x, mul_assoc, inv_mul_cancel, mul_one]
-  simp only [indChar, MonoidHom.id_apply, hconj, sum_ite_eq', mem_univ, if_true, sum_const,
+  simp only [indChar, MonoidHom.id_apply, hconj, sum_ite_eq', mem_univ, ite_true, sum_const,
     card_univ, nsmul_eq_mul]
   have : (Fintype.card C2 : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   field_simp
@@ -74,13 +76,13 @@ noncomputable def nH (ψ : C2 →* ℂ) : ℕ := if ψ eps = -1 then 1 else 0
 lemma inner_sgn (ψ : C2 →* ℂ) :
     innerG sgn (indChar (MonoidHom.id C2) ψ) = (nH ψ : ℂ) := by
   have h2 : (Fintype.card C2 : ℂ) = 2 := by norm_num [card_C2]
-  simp only [innerG, indChar_id, sum_C2, h2, sgn, map_one, if_true, if_neg eps_ne_one]
+  simp only [innerG, indChar_id, sum_C2, h2, sgn, map_one, ite_true, if_neg eps_ne_one]
   rcases char_eps_cases eps_mul_eps ψ with h | h
   · rw [h, nH, h, if_neg (by norm_num)]; simp
   · rw [h, nH, h, if_pos rfl]; simp; norm_num
 
 lemma inner_sgn_one : innerG sgn (1 : C2 → ℂ) = 0 := by
-  simp only [innerG, sum_C2, sgn, Pi.one_apply, map_one, if_true, if_neg eps_ne_one]
+  simp only [innerG, sum_C2, sgn, Pi.one_apply, map_one, ite_true, if_neg eps_ne_one]
   ring
 
 /-- Every hypothesis of `artin_odu_excess` holds for this data. -/
