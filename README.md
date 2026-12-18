@@ -58,7 +58,7 @@ of order 2^k, every Odù A ∋ 1 has c_A(ψ) ≠ 0 on each odd character, by a t
 (`coeff_ne_zero_of_counts`, `injective_of_odd_cyclic`), so the excess is strict
 (`general_odu_excess`); for a symmetric Odù the excess lies in a conjugacy class not contained in it
 (`general_symOdu_outside`). The two analytic identities (residues sum to zero; Frobenius reciprocity
-with the Artin formalism) are hypotheses there. Paper: *The Odù in Every Galois Group* (Sikiru, 2026).
+with the Artin formalism) are hypotheses there. Paper: T. H. Sikiru, *The Odù in Every Galois Group: The Balance Behind the Choice of Primes in the Extended Riemann Hypothesis*, Zenodo, 2026, https://doi.org/10.5281/zenodo.25395280.
 
 **The two identities, proved** (`OduArtin.lean`, added 18 December 2026). The residue density is
 defined by OpenAI's formula (3.6) from the characters of representations V_i of G (`FDRep ℂ G`), and
