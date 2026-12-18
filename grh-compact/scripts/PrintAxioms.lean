@@ -4,6 +4,7 @@ import New.OduRotation
 import New.OduExcess
 import New.OduGeneral
 import New.OduArtin
+import New.OduModel
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -57,3 +58,7 @@ import New.OduArtin
 #print axioms OduArtin.artin_excess
 #print axioms OduArtin.rep_odu_excess
 #print axioms OduArtin.rep_symOdu_outside
+
+-- the hypotheses are consistent
+#print axioms OduModel.hypotheses_hold
+#print axioms OduModel.model_excess
