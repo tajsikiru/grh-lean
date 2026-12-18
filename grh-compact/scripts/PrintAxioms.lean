@@ -2,6 +2,7 @@ import Main
 import New.Selection816
 import New.OduRotation
 import New.OduExcess
+import New.OduGeneral
 
 #print axioms riemannHypothesis
 #print axioms riemannZeta_eq_zero_re
@@ -37,3 +38,12 @@ import New.OduExcess
 #print axioms Odu816.odu_excess_class
 #print axioms OduExcess.exists_class_outside
 #print axioms Odu816.symOdu_excess_outside
+
+-- the Odù in every Galois group
+#print axioms OduGeneral.residue_diffWeight
+#print axioms OduGeneral.re_coeff_nonneg_sym
+#print axioms OduGeneral.coeff_ne_zero_of_counts
+#print axioms OduGeneral.injective_of_odd_cyclic
+#print axioms OduGeneral.general_excess
+#print axioms OduGeneral.general_odu_excess
+#print axioms OduGeneral.general_symOdu_outside
