@@ -29,14 +29,14 @@
 \newtheorem{definition}{Definition}
 
 \title{Reading Central Zeros from the Primes:\\
-Two Pre-Registered Blind Tests in Forty-Eight Quaternion Fields}
+Three Pre-Registered Blind Tests in Seventy-Two Quaternion Fields}
 
 \author{Tajudeen Humble Sikiru\\
 \small Department of Computer Engineering, Ahmadu Bello University, Zaria, Nigeria\\
 \small UEIR Quantum Lab, Abuja, Nigeria\\
 \small \texttt{thsikiru@abu.edu.ng} $\cdot$ \texttt{thsikiru@ranaworldtech.com}}
 
-\date{18 December 2026}
+\date{19 December 2026}
 
 \setlength{\emergencystretch}{2em}
 \begin{document}
@@ -60,8 +60,16 @@ quantitatively, and the limit of what they can resolve is set by the length of t
 second pre-registered test, in 24 further fields built over 24 different base fields so that the root
 numbers vary independently, called 22 of 24 correctly. Both misses have a zero within $0.1$ of the
 centre, as the resolution limit predicts, and a quantitative prediction registered in advance, that the
-primes would match the zeros to within $0.05$ in every field, held in all 24. A small common residual is
-explained by the trivial zero of $L(s,\chi)$ at $s=0$. Every step is reproducible from public code, and the
+primes would match the zeros to within $0.05$ in every field, held in all 24. A small residual whose sign
+depends on the field's signature was traced, after unblinding, to the trivial zero of $L(s,\chi)$ at $s=0$.
+A third pre-registered test, in 24 totally imaginary fields, turned that explanation into a prediction,
+and it held in all three registered parts: every residual negative, the mean inside the registered
+interval, and the gap to the totally real fields within $0.005$ of the predicted $0.0193$. The
+quantitative prediction held again in all 24 fields. In this test the yes-or-no rule called 18 of 24:
+five false positives all have a zero within $0.1$ of the centre, two of them near-double zeros with
+$|L(1/2)|\approx10^{-3}$, and one genuine zero was masked by its neighbours. Over 72 fields the
+statistic measured from the primes matches the zeros in every one. A bounded search for a double central
+zero, over 893 characters, found none; its closest case has $L(1/2)=1.1\times10^{-6}$, with a pair of zeros at $\pm0.0002$. Every step is reproducible from public code, and the
 commits carry the order in which it was done.
 \end{abstract}
 
@@ -95,8 +103,14 @@ registered in advance, in a public repository whose commits fix the order of eve
   decide (Section~\ref{sec:impl}).
 \item \emph{A second, independent test} (Section~\ref{sec:second}). 24 fields over 24 different base fields,
   with mixed root numbers: 22 of 24 called correctly, both misses at the resolution limit, and the
-  registered quantitative prediction met in every field. The trivial zero at $s=0$ accounts for the
-  remaining residual.
+  registered quantitative prediction met in every field.
+\item \emph{The trivial zero, predicted and confirmed} (Section~\ref{sec:third}). A third registered test
+  in 24 totally imaginary fields confirmed, in all three registered parts, that the small residual
+  between primes and zeros comes from the trivial zero at $s=0$ of totally real fields. Over all 72
+  fields the primes match the zeros quantitatively in every field.
+\item \emph{Near-double zeros.} Fields with a pair of zeros as close as $\pm0.004$ to the centre, and in a
+  search $\pm0.0002$ with $L(1/2)=1.1\times10^{-6}$, which the primes read as two zeros at the centre, as they should. No exact
+  double zero was found in a bounded search (Section~\ref{sec:third}).
 \end{enumerate}
 
 \section{Why the primes carry the central zero}\label{sec:theory}
@@ -333,12 +347,108 @@ $0.0193$, against the observed difference of $0.0196$ between real and imaginary
 included, every field of both tests has a residual between about $-0.009$ and $-0.011$, the size of the
 constant term of the explicit formula, which depends on the conductor and which we have not modelled.
 
+\section{A third test: the trivial zero as a prediction}\label{sec:third}
+
+The account of the residual in the previous section was made after unblinding. To test it, we ran a
+third pre-registered test in fields of the other signature. Totally imaginary fields have no trivial zero
+of $L(s,\chi)$ at $s=0$, so for them the residual should keep the negative value of the first test's
+totally imaginary fields, about $-0.011$, and sit about $0.0193$ below the totally real fields of the
+second test.
+
+\paragraph{Fields and protocol.} 24 quaternion fields were built as in the second test, over 24 further real
+quadratic fields $\Q(\sqrt D)$, $D$ from $67$ to $138$, none used before, with the modulus including both
+infinite places, and kept only if the field is totally imaginary. Each has its own biquadratic subfield,
+none shared with the earlier tests, and Galois group $Q_8$, checked by PARI. The counter agreed with PARI's
+prime decomposition for all primes between 1000 and $2\times10^4$ in every field. Registration at commit
+\texttt{901706b} (10:35 West Africa Time), counting from 10:35 to 10:46, predictions at commit
+\texttt{4901a6a} (10:46), and unblinding at commit \texttt{e985ad5} (10:50)~\cite{Fork}. Predictions A and B
+were those of the second test. Prediction C, the new one, had three parts, for the residual
+$r=\overline D-\overline D(\text{zeros})$: (C1) its mean over the 24 fields lies between $-0.016$ and
+$-0.006$; (C2) at least 22 of the 24 values are negative; (C3) its mean lies below the second test's mean
+by $0.0193\pm0.005$.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{The 24 totally imaginary fields of the third test, each over $\Q(\sqrt D)$. Columns as in
+Table~\ref{tab:second}, with the residual $r$; $\gamma_1$ to four places.}
+\label{tab:third}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrcrrcrrr@{}}
+\toprule
+field & $D$ & conductor & $\overline D$ & prediction & $W$ & ord & & zeros & $r$ & $\gamma_1$\\
+\midrule
+1 & 67 & 414855424 & $+1.161$ & zero & $-1$ & 1 & \checkmark & $+1.175$ & $-0.0130$ & 0.4471\\
+2 & 69 & 8803089 & $-0.266$ & none & $+1$ & 0 & \checkmark & $-0.254$ & $-0.0115$ & 0.1323\\
+3 & 74 & 185395456 & $+1.902$ & zero & $+1$ & 0 & $\times$ & $+1.915$ & $-0.0132$ & 0.0094\\
+4 & 77 & 5697769 & $+1.360$ & zero & $-1$ & 1 & \checkmark & $+1.371$ & $-0.0105$ & 0.4031\\
+5 & 78 & 4457965824 & $+1.356$ & zero & $-1$ & 1 & \checkmark & $+1.369$ & $-0.0136$ & 0.4291\\
+6 & 82 & 21086464 & $-1.196$ & none & $+1$ & 0 & \checkmark & $-1.181$ & $-0.0154$ & 0.1863\\
+7 & 83 & 86415616 & $+1.350$ & zero & $-1$ & 1 & \checkmark & $+1.362$ & $-0.0122$ & 0.4437\\
+8 & 86 & 4260096 & $+1.088$ & zero & $-1$ & 1 & \checkmark & $+1.098$ & $-0.0099$ & 0.5340\\
+9 & 93 & 19105641 & $+0.810$ & zero & $-1$ & 1 & \checkmark & $+0.821$ & $-0.0115$ & 0.5491\\
+10 & 102 & 352237824 & $+2.240$ & zero & $+1$ & 0 & $\times$ & $+2.253$ & $-0.0134$ & 0.0041\\
+11 & 105 & 1334025 & $+0.526$ & zero & $+1$ & 0 & $\times$ & $+0.536$ & $-0.0102$ & 0.0928\\
+12 & 106 & 380406016 & $+0.367$ & none & $+1$ & 0 & \checkmark & $+0.377$ & $-0.0097$ & 0.4051\\
+13 & 110 & 6969600 & $+0.323$ & none & $+1$ & 0 & \checkmark & $+0.336$ & $-0.0136$ & 0.1026\\
+14 & 114 & 799305984 & $+0.771$ & zero & $+1$ & 0 & $\times$ & $+0.784$ & $-0.0132$ & 0.0901\\
+15 & 115 & 3253561600 & $-1.198$ & none & $+1$ & 0 & \checkmark & $-1.182$ & $-0.0160$ & 0.2590\\
+16 & 118 & 43665664 & $-1.279$ & none & $+1$ & 0 & \checkmark & $-1.269$ & $-0.0103$ & 0.1900\\
+17 & 122 & 8573184 & $+1.208$ & zero & $-1$ & 1 & \checkmark & $+1.220$ & $-0.0117$ & 0.7043\\
+18 & 123 & 468635904 & $+0.224$ & none & $-1$ & 1 & $\times$ & $+0.238$ & $-0.0145$ & 0.2712\\
+19 & 129 & 190522809 & $+1.113$ & zero & $-1$ & 1 & \checkmark & $+1.124$ & $-0.0106$ & 0.6793\\
+20 & 130 & 572166400 & $+0.753$ & zero & $+1$ & 0 & $\times$ & $+0.768$ & $-0.0151$ & 0.0892\\
+21 & 131 & 215267584 & $+0.849$ & zero & $-1$ & 1 & \checkmark & $+0.860$ & $-0.0113$ & 0.5400\\
+22 & 133 & 89170249 & $+0.945$ & zero & $-1$ & 1 & \checkmark & $+0.958$ & $-0.0129$ & 0.3503\\
+23 & 134 & 10342656 & $+1.088$ & zero & $-1$ & 1 & \checkmark & $+1.099$ & $-0.0103$ & 0.6778\\
+24 & 138 & 147476736 & $+0.313$ & none & $+1$ & 0 & \checkmark & $+0.325$ & $-0.0117$ & 0.1157\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Prediction C: confirmed in all three parts.} The mean residual is $-0.0123$, with standard
+deviation $0.0018$, inside the registered interval. All 24 residuals are negative. The gap to the second
+test is $0.0229$, against the predicted $0.0193\pm0.005$. The sign of the residual is therefore set by the
+trivial zero, as the account after the second test said; this is now a prediction confirmed, not a fit
+(Figure~\ref{fig:second}b). A common residual of about $-0.011$ remains in every field of all three tests,
+of the size of the constant term of the explicit formula, which we have not modelled.
+
+\paragraph{Prediction B: 24 of 24 again.} The measured and predicted values agree within $0.05$ in every
+field, with correlation $1.00000$ to five places, mean absolute difference $0.012$ and largest $0.016$.
+Over the three tests, 72 fields, the statistic read from the primes matches the zeros in every one
+(Figure~\ref{fig:second}a).
+
+\paragraph{Prediction A: 18 of 24, and why.} The root numbers came out 12 and 12. All six misses are
+explained by the zeros. Five are false positives with a zero close to the centre: fields 11, 14 and 20,
+with $\gamma_1$ about $0.09$, and fields 3 and 10, with $\gamma_1=0.0094$ and $0.0041$. The last two are
+near-double zeros. At 38 and at 57 digits of precision, $L(1/2,\chi)=0.00155$ and $0.00107$, with root
+number $+1$ and the functional equation satisfied to $10^{-205}$, so the centre is not a zero; but a pair
+of zeros at $\pm\gamma_1$ so close to it is, over this range, two zeros at the centre, and the primes
+report about two (measured $\overline D$ of $1.90$ and $2.24$; from the zeros, $1.92$ and $2.25$). The sixth miss
+is a false negative of another kind: field 18 has a simple central zero, but its other low zeros
+contribute $-0.76$, and the measured $\overline D=0.22$ agrees with the $0.24$ predicted from all its zeros.
+The primes were right; the threshold was not. In all three tests every false positive has $\gamma_1<0.1$,
+and the fields with $\gamma_1$ from $0.103$ to $0.116$ were all called correctly. The yes-or-no rule is the
+weak part of the method, and the quantitative reading is the strong part.
+
+\paragraph{Searching for a double zero.} No field in the three tests has a central zero of order 2. To look
+for one, we scanned, for one hour on two cores, the quaternion characters of real quadratic fields
+$\Q(\sqrt D)$ with $D$ from 2 to 2158 (moduli $l\,d_K$ and $2l\,d_K$ for inert primes $l\le300$, $l\equiv3\bmod4$, both choices at infinity), and conductor at most $2\times10^9$, and for each of root number $+1$ computed
+$L(1/2,\chi)$ and its order of vanishing. There were 893 such characters, over 492 fields $\Q(\sqrt D)$. None vanishes at the
+centre. Seven have $|L(1/2,\chi)|<10^{-3}$ and three below $10^{-4}$; the smallest, over $\Q(\sqrt{1094})$, a totally
+real $Q_8$ field of conductor $689\,377\,536$, has $L(1/2,\chi)=1.1314\times10^{-6}$, confirmed from the
+polynomial of its field with the Artin $L$-function at 57 and 76 digits, and a pair of zeros at
+$\pm0.00020$. Exact double zeros, if they occur in this family, are rarer than this search can reach;
+near-double zeros are common enough to meet in a test of 24 fields. For the method the distinction
+matters little: over any range that can be counted, a pair at $\pm0.0002$ is two zeros at the centre, and
+the primes read it so.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{blind_fig2.pdf}
-\caption{(a) All 48 fields of the two tests: $\overline D$ measured from the primes against $\overline D$
-predicted from the zeros. (b) The residual, by test and by type of field. The dashed level is the solid
-one raised by $0.0193$, the contribution of the trivial zero at $s=0$ in totally real fields.}
+\caption{(a) All 72 fields of the three tests: $\overline D$ measured from the primes against $\overline D$
+predicted from the zeros. (b) The residual, by test and by signature. The dashed level is the solid one
+raised by $0.0193$, the contribution of the trivial zero at $s=0$ in totally real fields. The shaded band
+is the interval registered for the third test before its primes were counted.}
 \label{fig:second}
 \end{figure}
 
@@ -348,8 +458,9 @@ In the earlier papers of this series the inner eye of \Esu{} was placed at the c
 proof chooses its primes~\cite{OneSign,Galois}. Here the direction is reversed. \Esu{} stands at the
 crossroads and reads what has passed through it, and from the traffic of primes he tells which road was
 open. The reading is exact, but it has a range of sight: a zero close enough to the centre looks like
-the centre itself until enough of the road has been watched. Field 13 is that limit, met honestly and
-explained.
+the centre itself until enough of the road has been watched. Field 13 of the first test is that limit,
+met honestly and explained, and the near-double zeros of the third test show it most clearly: two roads
+so close together that, from where \Esu{} stands, they are counted as two roads at one crossing.
 
 \section{Implications}\label{sec:impl}
 
@@ -364,9 +475,16 @@ cannot be told from the centre. To separate a zero at height $\gamma$ from the c
 $\log X\gg1/\gamma$. For field 13 that means going well beyond $10^9$. This is an uncertainty principle
 for reading zeros from primes, and it says what a decision rule must account for. A threshold on
 $\overline D$ alone is too coarse near the centre. A rule that also uses the shape of $D(x)$ along the range,
-or a longer range, would separate the cases. The second test confirms the limit sharply: all three misses
-in the two tests have $\gamma_1\Delta\lesssim1.1$. A rule using the drift of $D(x)$ did not overcome it on our
-data, so in practice the range must grow, roughly $\log X\gg1/\gamma_1$.
+or a longer range, would separate the cases. The later tests confirm the limit sharply: every false
+positive in the three tests has $\gamma_1<0.1$, that is $\gamma_1\Delta\lesssim1.1$. A rule using the drift of
+$D(x)$ did not overcome it on our data, so in practice the range must grow, roughly $\log X\gg1/\gamma_1$.
+And since $\overline D$ is a sum over all low zeros, a threshold can also miss a genuine zero whose neighbours
+pull the sum down, as in field 18 of the third test. The right use of the primes is quantitative: they
+give the weighted sum of the low zeros, and that sum was matched in all 72 fields.
+
+\paragraph{The trivial zero.} A term as small as $0.0193$, from the trivial zero at $s=0$, was visible in the
+primes, was identified after one test, and was then predicted and confirmed in another. The explicit
+formula is being read here to the second decimal place.
 
 \paragraph{For mathematics as an empirical practice.} Pre-registration is standard in experimental
 science and almost unknown in computational number theory. A public repository makes it cheap: the
@@ -381,8 +499,10 @@ residues hold quantitatively, field by field.
 
 In the first test the fields came from two families, and within each family the root number did not
 vary with the twist, so its yes-or-no score is weaker evidence than its size suggests. The second test
-removes this, with 24 base fields and mixed root numbers, but its fields are all totally real. Neither test
-includes a central zero of order 2 or more. Primes were counted to $10^9$. The convergence of the
+removes this, with 24 base fields and mixed root numbers, and the third adds totally imaginary fields.
+No test includes a central zero of order 2 or more, and the bounded search of Section~\ref{sec:third} found
+none; near-double zeros, which the primes read as double, were found instead. The common residual of about
+$-0.011$ is not yet modelled. Primes were counted to $10^9$. The convergence of the
 logarithmic means to their long-run values is proved only under the generalised Riemann hypothesis and a
 linear independence hypothesis, and the orders of zero are numerical determinations. The predictions from
 the zeros use zeros up to height 40, and the effect of higher zeros on a logarithmic mean is small
@@ -392,15 +512,15 @@ unblinding, and is presented as such.
 
 \section{Conclusion}
 
-Two pre-registered, blind tests in 48 quaternion fields asked whether the primes of a field reveal a zero
-of its $L$-function at the central point. They called 22 of 23 test fields correctly in the first test, and
-22 of 24 in the second, whose fields come from 24 different base fields with mixed root numbers. Every miss
-has a zero within $0.1$ of the centre. The one miss, and the
-values of the statistic that the rule did not anticipate, are explained exactly by the low zeros of
-each $L$-function: predicted from those zeros, the statistic matches the primes in every field to about
-$0.01$, a prediction registered in advance in the second test, and the residual that remains is
-explained by the trivial zero at $s=0$. The primes carry the zeros quantitatively, the residues of the
-previous paper hold field by field, and the only limit is the length of the road watched.
+Three pre-registered, blind tests in 72 quaternion fields asked whether the primes of a field reveal a
+zero of its $L$-function at the central point. The yes-or-no rule called 22 of 23 test fields in the first
+test, 22 of 24 in the second and 18 of 24 in the third. Every miss is explained exactly by the zeros: a
+zero within $0.1$ of the centre, a near-double zero, or a central zero masked by its neighbours. The
+quantitative reading did not miss: predicted from the zeros, the statistic matches the primes in all 72
+fields to about $0.01$, a prediction registered in advance in the second and third tests. Its small
+residual was traced to the trivial zero at $s=0$, and that explanation was then registered and confirmed
+in totally imaginary fields. The primes carry the zeros quantitatively, to the second decimal place, the
+residues of the previous paper hold field by field, and the limit is the length of the road watched.
 
 \section*{Acknowledgements}
 The computations, the figures and the drafting were carried out with the assistance of Claude
@@ -427,7 +547,10 @@ analysis from the zeros, \lean{unblind.py}, \lean{explain.py} and \lean{RESULTS.
 \lean{5c74145}). The second test is in folder \lean{blind2/}: the fields \lean{fields2.json} and their
 construction \lean{gen2.py} and \lean{kummer.py}, the counter \lean{race8g.c} and its check
 \lean{validate2.py}, the protocol (commit \lean{f81e9eb}), the predictions (commit \lean{c9b9156}) and the
-results \lean{unblind2.py}, \lean{truth2.json} and \lean{RESULTS.md} (commit \lean{ddd29cd}). The commit
+results \lean{unblind2.py}, \lean{truth2.json} and \lean{RESULTS.md} (commit \lean{ddd29cd}). The third test is in folder \lean{blind3/} (fields \lean{gen3.py}, \lean{fields3.json}; protocol
+commit \lean{901706b}; predictions commit \lean{4901a6a}; results \lean{unblind3.py}, \lean{truth3.json},
+\lean{nearzero.py} and \lean{RESULTS.md}, commit \lean{e985ad5}), and the search for a double zero in
+folder \lean{double/}. The commit
 history records the order of the steps.
 
 \begin{thebibliography}{99}
