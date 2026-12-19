@@ -29,7 +29,7 @@
 \newtheorem{definition}{Definition}
 
 \title{Reading Central Zeros from the Primes:\\
-A Pre-Registered Blind Test in Twenty-Four Quaternion Fields}
+Two Pre-Registered Blind Tests in Forty-Eight Quaternion Fields}
 
 \author{Tajudeen Humble Sikiru\\
 \small Department of Computer Engineering, Ahmadu Bello University, Zaria, Nigeria\\
@@ -56,8 +56,13 @@ height $0.079$ above the central point, which over the counted range cannot be t
 the centre. More strongly, the statistic predicted for each field from the actual zeros of its
 $L$-function reproduces the value measured from its primes in all 24 fields, with correlation $0.99995$
 and a mean difference of $0.010$. The primes therefore carry the low zeros of these $L$-functions
-quantitatively, and the limit of what they can resolve is set by the length of the range counted. Every
-step is reproducible from public code, and the commits carry the order in which it was done.
+quantitatively, and the limit of what they can resolve is set by the length of the range counted. A
+second pre-registered test, in 24 further fields built over 24 different base fields so that the root
+numbers vary independently, called 22 of 24 correctly. Both misses have a zero within $0.1$ of the
+centre, as the resolution limit predicts, and a quantitative prediction registered in advance, that the
+primes would match the zeros to within $0.05$ in every field, held in all 24. A small common residual is
+explained by the trivial zero of $L(s,\chi)$ at $s=0$. Every step is reproducible from public code, and the
+commits carry the order in which it was done.
 \end{abstract}
 
 \section{Introduction}
@@ -88,6 +93,10 @@ registered in advance, in a public repository whose commits fix the order of eve
 \item \emph{A resolution limit.} Over a range of logarithmic length $\Delta$, a zero at height $\gamma$
   with $\gamma\Delta\lesssim1$ acts like a central zero. This sets what a count of primes can and cannot
   decide (Section~\ref{sec:impl}).
+\item \emph{A second, independent test} (Section~\ref{sec:second}). 24 fields over 24 different base fields,
+  with mixed root numbers: 22 of 24 called correctly, both misses at the resolution limit, and the
+  registered quantitative prediction met in every field. The trivial zero at $s=0$ accounts for the
+  remaining residual.
 \end{enumerate}
 
 \section{Why the primes carry the central zero}\label{sec:theory}
@@ -123,10 +132,23 @@ $r\in\{\pm1,\pm2,\pm3,\pm6,\pm7,\pm11\}$, giving 24 fields, half totally real an
 pairs tried did not give $Q_8$ with this $\theta$ and were discarded before anything else was computed.
 
 The Frobenius class of an unramified prime $\ell$ is read without factorising in $L_r$. If $\ell$ splits
-in $K$, the class is $1$ or $-1$ according as $r\theta$ is a square modulo a prime above $\ell$. This is
-decided by square roots of $p$ and $q$ modulo $\ell$. Otherwise the class is named by the quadratic
-subfield in which $\ell$ splits. For primes below 1000 the class was taken from PARI's prime decomposition
-in $L_r$. Above 1000 the fast rule agreed with PARI on all 2094 primes up to $2\times10^4$ in every field.
+in $K$, the class is $1$ or $-1$ according as $r\theta$ is a square modulo a prime above $\ell$; otherwise
+the class is named by the quadratic subfield in which $\ell$ splits. This rule is exact, by Kummer theory
+for the quadratic extension $L_r/K$, and it needs only square roots of $p$ and $q$ modulo $\ell$. For primes
+below 1000 the class was taken from PARI's prime decomposition in $L_r$. To check the implementation, not
+the rule, we compared it with PARI's decomposition for all 2094 primes between 1000 and $2\times10^4$ in
+every field; they agreed without exception.
+
+\paragraph{Computation.} Because no prime is factorised in a field of degree 8, each classification
+costs a few modular exponentiations. Counting all $5.08\times10^7$ primes up to $10^9$ in one field took
+about 40 seconds on one ordinary CPU core, and the 24 fields, about $1.22\times10^9$ classifications, took
+about 13 minutes on two cores. That is what made it possible to register the test, run it and commit
+the predictions within one sitting. Before registration, the counter had been built and used on
+Serre's field alone, the declared control, whose answer was already known. None of the 23 test fields
+had been counted. Candidate pairs $(p,q)$ that failed the Galois-group check were discarded at that
+stage, without any prime being counted. The implementation check above classified the primes below
+$2\times10^4$ in every field. No statistic was computed from them, and they lie below the range used
+by the statistic.
 
 \section{Protocol}\label{sec:protocol}
 
@@ -224,6 +246,102 @@ range for Serre's field (simple central zero), field 13 (lowest zero at $\gamma=
 \label{fig:blind}
 \end{figure}
 
+\section{A second test, with independent fields}\label{sec:second}
+
+The first test had one weakness that no analysis can remove: its 24 fields came from two families, and
+within each family the root number did not vary, so as a yes-or-no test it had about two independent
+cases. We therefore ran a second test, registered in the same way, in which every field has its own
+base field.
+
+\paragraph{The fields.} Over a real quadratic field $K=\Q(\sqrt D)$ with conjugation $\sigma$, a ray class
+character $\psi$ of order 4 with $\psi\circ\sigma=\psi^{-1}$ and $\psi(p\mathcal O_K)=-1$ for every inert prime $p$
+induces a symplectic two-dimensional representation, and its class field is a quaternion field over $\Q$.
+Both conditions are linear on the ray class group, and PARI/GP solves them directly~\cite{PARI}. For each of
+the 24 values $D\in\{2,3,6,10,11,14,19,21,22,26,30,33,34,35,38,42,43,46,51,57,58,59,62,66\}$ we took the first
+such character found, built its class field, and checked that its Galois group is $Q_8$. Every field has a
+different biquadratic subfield, and none shares one with the first test. No $L$-function, root number or
+zero of these fields was computed before the predictions were committed. All 24 fields happen to be
+totally real.
+
+\paragraph{Counting.} Each field was written as $L=B(\sqrt\theta)$ over its biquadratic subfield $B$, so that
+a prime splitting in $B$ has Frobenius $1$ or $-1$ according as $\theta$ is a square modulo a prime above it.
+The implementation agreed with PARI's prime decomposition for all primes between 1000 and $2\times10^4$ in
+every field. All primes up to $10^9$ were counted in each field, in about 11 minutes for the 24 fields on
+two cores.
+
+\paragraph{Protocol.} Registration at commit \texttt{f81e9eb} (09:43, West Africa Time), counting from
+09:44 to 09:55, predictions at commit \texttt{c9b9156} (09:57), and unblinding at commit \texttt{ddd29cd}
+(09:59)~\cite{Fork}. The statistic and the yes-or-no rule were those of the first test, unchanged
+(prediction A). We also registered a quantitative prediction (prediction B): for every field, $\overline D$
+measured from the primes would agree within $0.05$ with the value computed afterwards from the zeros of
+$L(s,\chi)$ up to height 40. A rule using the drift of $D(x)$ across the range, as a referee of the first
+test suggested, was calibrated on the first test's fields and not adopted: it did not separate the
+near-central zero of field 13 (drift $-1.06$) from genuine central zeros (drift between $-2.25$ and $+5.42$).
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{The 24 fields of the second test, each over $\Q(\sqrt D)$. Columns as in Table~\ref{tab:fields}.}
+\label{tab:second}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrcrrcrr@{}}
+\toprule
+field & $D$ & conductor & $\overline D$ & prediction & $W$ & ord & & zeros & $\gamma_1$\\
+\midrule
+1 & 2 & 2304 & $-0.026$ & none & $+1$ & 0 & \checkmark & $-0.042$ & 1.505\\
+2 & 3 & 112896 & $+0.184$ & none & $+1$ & 0 & \checkmark & $+0.171$ & 0.755\\
+3 & 6 & 112896 & $+1.029$ & zero & $-1$ & 1 & \checkmark & $+1.015$ & 1.036\\
+4 & 10 & 313600 & $+0.968$ & zero & $-1$ & 1 & \checkmark & $+0.957$ & 1.179\\
+5 & 11 & 278784 & $+0.846$ & zero & $-1$ & 1 & \checkmark & $+0.832$ & 0.928\\
+6 & 14 & 4528384 & $+0.358$ & none & $+1$ & 0 & \checkmark & $+0.349$ & 0.410\\
+7 & 19 & 11182336 & $+1.177$ & zero & $-1$ & 1 & \checkmark & $+1.169$ & 0.478\\
+8 & 21 & 53361 & $+1.024$ & zero & $-1$ & 1 & \checkmark & $+1.010$ & 1.244\\
+9 & 22 & 11182336 & $+0.202$ & none & $+1$ & 0 & \checkmark & $+0.195$ & 0.114\\
+10 & 26 & 389376 & $+0.241$ & none & $+1$ & 0 & \checkmark & $+0.229$ & 0.690\\
+11 & 30 & 6969600 & $+0.142$ & none & $+1$ & 0 & \checkmark & $+0.131$ & 0.625\\
+12 & 33 & 393129 & $+0.087$ & none & $+1$ & 0 & \checkmark & $+0.073$ & 0.517\\
+13 & 34 & 3625216 & $+1.207$ & zero & $-1$ & 1 & \checkmark & $+1.197$ & 0.735\\
+14 & 35 & 2822400 & $-0.942$ & none & $+1$ & 0 & \checkmark & $-0.951$ & 0.269\\
+15 & 38 & 831744 & $+1.441$ & zero & $+1$ & 0 & $\times$ & $+1.431$ & 0.061\\
+16 & 42 & 59721984 & $-0.759$ & none & $+1$ & 0 & \checkmark & $-0.765$ & 0.277\\
+17 & 43 & 57274624 & $+0.794$ & zero & $-1$ & 1 & \checkmark & $+0.785$ & 0.894\\
+18 & 46 & 16386304 & $+0.510$ & zero & $+1$ & 0 & $\times$ & $+0.503$ & 0.099\\
+19 & 51 & 665856 & $-0.174$ & none & $+1$ & 0 & \checkmark & $-0.188$ & 0.896\\
+20 & 57 & 1718721 & $+1.026$ & zero & $-1$ & 1 & \checkmark & $+1.015$ & 0.831\\
+21 & 58 & 206899456 & $+1.402$ & zero & $-1$ & 1 & \checkmark & $+1.395$ & 0.414\\
+22 & 59 & 8020224 & $+0.855$ & zero & $-1$ & 1 & \checkmark & $+0.845$ & 0.862\\
+23 & 62 & 2214144 & $-0.051$ & none & $+1$ & 0 & \checkmark & $-0.063$ & 0.548\\
+24 & 66 & 13660416 & $+1.120$ & zero & $-1$ & 1 & \checkmark & $+1.113$ & 0.618\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} The root numbers came out mixed: 11 fields have root number $-1$ and a simple zero at
+$1/2$, and 13 have root number $+1$ and no central zero. Prediction A called 22 of the 24 correctly: all 11
+fields with a central zero, and 11 of the 13 without. The two misses, fields 15 and 18, have their lowest
+zero at heights $0.061$ and $0.099$, which over this range cannot be told apart from the centre. Every miss
+in the two tests therefore has $\gamma_1<0.1$, that is $\gamma_1\Delta\lesssim1.1$, while field 9 of this test,
+with $\gamma_1=0.114$, was called correctly. Prediction B held in all 24 fields: the correlation between the
+measured and predicted values is $0.99999$, the mean absolute difference $0.011$ and the largest $0.015$
+(Figure~\ref{fig:second}).
+
+\paragraph{The residual.} The small residual $\overline D-\overline D(\text{zeros})$ is not random. In this test
+it is $+0.011$ on average. In the first test it is $+0.009$ for the totally real fields and $-0.011$ for the
+totally imaginary ones. Zeros above height 40 do not explain it: going to height 120 changes the prediction
+by less than $0.001$. What does explain it is the trivial zero. When the field is totally real, $L(s,\chi)$ has
+a double zero at $s=0$, which adds $\log x/\sqrt x$ to $D(x)$; its logarithmic mean over the range is
+$0.0193$, against the observed difference of $0.0196$ between real and imaginary fields. With this term
+included, every field of both tests has a residual between about $-0.009$ and $-0.011$, the size of the
+constant term of the explicit formula, which depends on the conductor and which we have not modelled.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{blind_fig2.pdf}
+\caption{(a) All 48 fields of the two tests: $\overline D$ measured from the primes against $\overline D$
+predicted from the zeros. (b) The residual, by test and by type of field. The dashed level is the solid
+one raised by $0.0193$, the contribution of the trivial zero at $s=0$ in totally real fields.}
+\label{fig:second}
+\end{figure}
+
 \section{Reading through the eyes of \Esu{}}\label{sec:esu}
 
 In the earlier papers of this series the inner eye of \Esu{} was placed at the crossroads where a
@@ -246,7 +364,9 @@ cannot be told from the centre. To separate a zero at height $\gamma$ from the c
 $\log X\gg1/\gamma$. For field 13 that means going well beyond $10^9$. This is an uncertainty principle
 for reading zeros from primes, and it says what a decision rule must account for. A threshold on
 $\overline D$ alone is too coarse near the centre. A rule that also uses the shape of $D(x)$ along the range,
-or a longer range, would separate the cases.
+or a longer range, would separate the cases. The second test confirms the limit sharply: all three misses
+in the two tests have $\gamma_1\Delta\lesssim1.1$. A rule using the drift of $D(x)$ did not overcome it on our
+data, so in practice the range must grow, roughly $\log X\gg1/\gamma_1$.
 
 \paragraph{For mathematics as an empirical practice.} Pre-registration is standard in experimental
 science and almost unknown in computational number theory. A public repository makes it cheap: the
@@ -259,9 +379,10 @@ residues hold quantitatively, field by field.
 
 \section{Scope and limits}
 
-The fields are quaternion fields from two families, and within each family the root number did not vary
-with the twist, so the yes-or-no score is weaker evidence than its size suggests. The field-by-field
-agreement with the zeros is the stronger evidence. Primes were counted to $10^9$. The convergence of the
+In the first test the fields came from two families, and within each family the root number did not
+vary with the twist, so its yes-or-no score is weaker evidence than its size suggests. The second test
+removes this, with 24 base fields and mixed root numbers, but its fields are all totally real. Neither test
+includes a central zero of order 2 or more. Primes were counted to $10^9$. The convergence of the
 logarithmic means to their long-run values is proved only under the generalised Riemann hypothesis and a
 linear independence hypothesis, and the orders of zero are numerical determinations. The predictions from
 the zeros use zeros up to height 40, and the effect of higher zeros on a logarithmic mean is small
@@ -271,12 +392,15 @@ unblinding, and is presented as such.
 
 \section{Conclusion}
 
-A pre-registered, blind test in 24 quaternion fields asked whether the primes of a field reveal a zero of
-its $L$-function at the central point. They called 22 of 23 test fields correctly. The one miss, and the
+Two pre-registered, blind tests in 48 quaternion fields asked whether the primes of a field reveal a zero
+of its $L$-function at the central point. They called 22 of 23 test fields correctly in the first test, and
+22 of 24 in the second, whose fields come from 24 different base fields with mixed root numbers. Every miss
+has a zero within $0.1$ of the centre. The one miss, and the
 values of the statistic that the rule did not anticipate, are explained exactly by the low zeros of
 each $L$-function: predicted from those zeros, the statistic matches the primes in every field to about
-$0.01$. The primes carry the zeros quantitatively, the residues of the previous paper hold field by
-field, and the only limit is the length of the road watched.
+$0.01$, a prediction registered in advance in the second test, and the residual that remains is
+explained by the trivial zero at $s=0$. The primes carry the zeros quantitatively, the residues of the
+previous paper hold field by field, and the only limit is the length of the road watched.
 
 \section*{Acknowledgements}
 The computations, the figures and the drafting were carried out with the assistance of Claude
@@ -300,7 +424,11 @@ the field list \lean{fields.json}, the counting program \lean{race8.c} and its v
 \lean{tables.py}, the protocol \lean{PROTOCOL.md} (commit \lean{c0773a5}), the predictions
 \lean{PREDICTIONS.md} and \lean{predictions.json} (commit \lean{a48393e}), and the unblinding and the
 analysis from the zeros, \lean{unblind.py}, \lean{explain.py} and \lean{RESULTS.md} (commit
-\lean{5c74145}). The commit history records the order of the steps.
+\lean{5c74145}). The second test is in folder \lean{blind2/}: the fields \lean{fields2.json} and their
+construction \lean{gen2.py} and \lean{kummer.py}, the counter \lean{race8g.c} and its check
+\lean{validate2.py}, the protocol (commit \lean{f81e9eb}), the predictions (commit \lean{c9b9156}) and the
+results \lean{unblind2.py}, \lean{truth2.json} and \lean{RESULTS.md} (commit \lean{ddd29cd}). The commit
+history records the order of the steps.
 
 \begin{thebibliography}{99}
 \bibitem{Galois} T.~H.~Sikiru, \emph{The \Odu{} in Every Galois Group: The Balance Behind the Choice of
