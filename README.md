@@ -14,7 +14,7 @@ described in the original README below.
 4. *Where the Primes Are Chosen: The Alpöge–Claude Proof of the Riemann Hypothesis Read Through Its Selector* (7 December 2026; version 2, 9 December 2026). https://doi.org/10.5281/zenodo.24957384
 5. *One Sign, Two Proofs: The Odù Where the Alpöge–Claude and OpenAI Proofs Choose Their Primes* (17 December 2026). https://doi.org/10.5281/zenodo.25345111
 6. *The Odù in Every Galois Group: The Balance Behind the Choice of Primes in the Extended Riemann Hypothesis* (18 December 2026). https://doi.org/10.5281/zenodo.25395280
-7. *Reading Central Zeros from the Primes: A Pre-Registered Blind Test in Twenty-Four Quaternion Fields* (in preparation; record in [`grh-compact/blind/`](grh-compact/blind/)).
+7. *Reading Central Zeros from the Primes: Three Pre-Registered Blind Tests in Seventy-Two Quaternion Fields* (December 2026). https://doi.org/10.5281/zenodo.25448583 — record in [`grh-compact/blind/`](grh-compact/blind/), [`blind2/`](grh-compact/blind2/), [`blind3/`](grh-compact/blind3/) and [`double/`](grh-compact/double/).
 
 **Other work by the author** (Zenodo):
 
